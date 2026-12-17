@@ -23,6 +23,7 @@ from cw32_core.obstacles import load_walls  # noqa: E402
 
 PLANNED, ACTUAL, DISCARDED = "#257de0", "#f47230", "#b5b5b5"
 TEXT, TEXT2, WALL = "#191919", "#666666", "#8a8a8a"
+OBST = "#6b4fa0"  # додані перешкоди
 
 
 def read_paths(bag_dir):
@@ -64,6 +65,13 @@ def main(run_dir, bag_dir, out_png):
     fig, ax = plt.subplots(figsize=(9, 8.2), dpi=150)
     for w in walls:
         ax.add_patch(Polygon(wall_corners(w), closed=True, facecolor=WALL, edgecolor="none"))
+    # Додані перешкоди — з журналу (подія "obstacle", лише створені).
+    for e in (e for e in events if e["type"] == "obstacle" and e["spawned"]):
+        h = e["size"] / 2
+        ax.add_patch(Polygon([(e["x"] - h, e["y"] - h), (e["x"] + h, e["y"] - h), (e["x"] + h, e["y"] + h),
+                              (e["x"] - h, e["y"] + h)], facecolor=OBST, edgecolor="none", zorder=3))
+        ax.annotate("статична" if e["kind"] == "static" else "динамічна", (e["x"], e["y"] + h),
+                    textcoords="offset points", xytext=(0, 4), ha="center", fontsize=8, color="#333333")
     for t, p in paths:
         if not any(p is e for e in executed):
             ax.plot(*zip(*p), color=DISCARDED, lw=1, ls=(0, (4, 3)), zorder=2)
@@ -89,6 +97,8 @@ def main(run_dir, bag_dir, out_png):
     ax.plot([], [], color=ACTUAL, lw=2, label="Фактична траєкторія (/odometry)")
     ax.plot([], [], marker="o", ms=8, color="white", mec=TEXT, mew=2, ls="none", label="Контрольна точка, допуск 0,20 м")
     ax.add_patch(Polygon([(0, 0)], facecolor=WALL, label="Стіни світу maze"))
+    if any(e["type"] == "obstacle" and e["spawned"] for e in events):
+        ax.add_patch(Polygon([(0, 0)], facecolor=OBST, label="Додана перешкода 0,5 м"))
     ax.legend(loc="upper right", fontsize=8, frameon=True, framealpha=0.95, edgecolor="#dddddd")
     ax.set_aspect("equal")
     ax.set_xlabel("x, м", color=TEXT2)

@@ -1,0 +1,23 @@
+{
+  "scenario": "T3_static",
+  "study_parameter": "waypoint_tolerance",
+  "study_value": "0.20",
+  "planned_length_m": 0,
+  "travelled_m": 0.0,
+  "plan_time_ms_total": 0,
+  "plan_time_ms_max": 0.0,
+  "expanded_cells": 0,
+  "expanded_cells_all_plans": 0,
+  "replans": 0,
+  "straight_moves": 0,
+  "diagonal_moves": 0,
+  "turns": 0,
+  "mission_time_s": null,
+  "min_distance_m": null,
+  "max_slam_drift_m": 0.0,
+  "waypoint_errors_m": {},
+  "max_waypoint_error_m": null,
+  "result": "UNKNOWN",
+  "success": false,
+  "obstacles": []
+}
