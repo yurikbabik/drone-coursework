@@ -27,7 +27,9 @@ class FlightInterface(Node):
             self.get_logger().warn("немає TF map->base_link, зупинка", throttle_duration_sec=2.0)
             return self.send()
         vx, vy = world_to_body(msg.twist.linear.x, msg.twist.linear.y, pose[2])
-        self.send(vx, vy, msg.twist.linear.z)
+        # ArduPilot 4.8 (AP_DDS_ExternalControl.cpp) для base_link не міняє знак y при переході
+        # FLU -> FRD, тобто вісь y трактує як «вправо». Компенсуємо: -vy.
+        self.send(vx, -vy, msg.twist.linear.z)
 
     def watchdog(self):
         """Команди перестали надходити — один раз шлемо нульову швидкість."""
