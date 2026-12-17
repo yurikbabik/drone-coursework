@@ -26,6 +26,7 @@ from launch.actions import (
     SetLaunchConfiguration,
     TimerAction,
 )
+from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 
@@ -99,6 +100,8 @@ def generate_launch_description() -> LaunchDescription:
         DeclareLaunchArgument("gui", default_value="true", description="Gazebo GUI."),
         DeclareLaunchArgument("slam_rviz", default_value="true",
                               description="RViz з картою /map."),
+        DeclareLaunchArgument("slam", default_value="true",
+                              description="Запускати Cartographer (false — запис сенсорів для офлайн-SLAM)."),
         DeclareLaunchArgument("slam_delay", default_value="8.0",
                               description="Затримка старту Cartographer, с."),
         DeclareLaunchArgument("fast", default_value="false",
@@ -137,7 +140,8 @@ def generate_launch_description() -> LaunchDescription:
     )
 
     # Cartographer стартує після появи TF і /scan, щоб не сипати попередженнями.
-    delayed_slam = TimerAction(period=LaunchConfiguration("slam_delay"), actions=[slam])
+    delayed_slam = TimerAction(period=LaunchConfiguration("slam_delay"), actions=[slam],
+                               condition=IfCondition(LaunchConfiguration("slam")))
 
     return LaunchDescription(
         arguments + [OpaqueFunction(function=setup), simulation, delayed_slam]

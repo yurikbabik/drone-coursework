@@ -17,7 +17,9 @@ options = {
   odom_frame = "odom",
   provide_odom_frame = false,
   publish_frame_projected_to_2d = true,
-  use_pose_extrapolator = true,
+  -- false: map->odom публікується на час останнього скану. З екстраполятором SLAM «випереджав»
+  -- еталон на ~0,18 с (скан приходить на 0,1 с пізніше) — до 0,14 м розбіжності на 0,8 м/с.
+  use_pose_extrapolator = false,
   use_odometry = true,
   use_nav_sat = false,
   use_landmarks = false,
@@ -49,16 +51,19 @@ TRAJECTORY_BUILDER_2D.num_accumulated_range_data = 1
 TRAJECTORY_BUILDER_2D.min_z = -0.5
 TRAJECTORY_BUILDER_2D.max_z = 0.5
 
-TRAJECTORY_BUILDER_2D.use_online_correlative_scan_matching = true
-TRAJECTORY_BUILDER_2D.real_time_correlative_scan_matcher.linear_search_window = 0.1
-TRAJECTORY_BUILDER_2D.real_time_correlative_scan_matcher.translation_delta_cost_weight = 1.
-TRAJECTORY_BUILDER_2D.real_time_correlative_scan_matcher.rotation_delta_cost_weight = 10.
-TRAJECTORY_BUILDER_2D.ceres_scan_matcher.translation_weight = 0.2
-TRAJECTORY_BUILDER_2D.ceres_scan_matcher.rotation_weight = 5.
+-- Одометрія Gazebo — точна, тож зіставлення скану тримаємо біля неї (сильні ваги).
+-- Зі слабкими вагами (0,2 / 5) і пошуком correlative scan matcher у довгих однакових
+-- коридорах положення «ковзало» вздовж коридору (Т2, спроба 5: до 3,4 м).
+TRAJECTORY_BUILDER_2D.use_online_correlative_scan_matching = false
+TRAJECTORY_BUILDER_2D.ceres_scan_matcher.translation_weight = 1000.
+TRAJECTORY_BUILDER_2D.ceres_scan_matcher.rotation_weight = 1000.
 TRAJECTORY_BUILDER_2D.motion_filter.max_angle_radians = math.rad(0.2)
 TRAJECTORY_BUILDER_2D.submaps.num_range_data = 60
 
-POSE_GRAPH.optimize_every_n_nodes = 30
+-- Глобальну оптимізацію (замикання петель) вимкнено: на записі R04 вона давала хибні
+-- замикання й стрибки map->odom до 2 м. Перевірка: scripts/slam_replay.sh, розбіжність
+-- з /odometry на всьому маршруті — макс. 0,013 м (було 2,08 м).
+POSE_GRAPH.optimize_every_n_nodes = 0
 POSE_GRAPH.constraint_builder.min_score = 0.65
 POSE_GRAPH.constraint_builder.global_localization_min_score = 0.65
 POSE_GRAPH.optimization_problem.huber_scale = 1e2
