@@ -74,3 +74,10 @@ def test_frame_transforms():
     assert back == pytest.approx((1.0, 0.0))             # inverse справді обертає
     assert g.compose(pose, (1.0, 0.0, 0.5)) == pytest.approx((1.0, 3.0, math.pi / 2 + 0.5))
     assert g.compose(pose, g.inverse(pose)) == pytest.approx((0.0, 0.0, 0.0))
+
+
+def test_remaining_path_drops_passed_part():
+    path = [(0.0, 0.0), (4.0, 0.0), (4.0, 4.0), (0.0, 4.0)]
+    assert g.remaining_path(path, (4.1, 1.0)) == [(4.1, 1.0), (4.0, 4.0), (0.0, 4.0)]  # на 2-му відрізку
+    assert g.remaining_path(path, (1.0, 0.1)) == [(1.0, 0.1), (4.0, 0.0), (4.0, 4.0), (0.0, 4.0)]
+    assert g.remaining_path([(1.0, 1.0)], (0.0, 0.0)) == [(0.0, 0.0)]

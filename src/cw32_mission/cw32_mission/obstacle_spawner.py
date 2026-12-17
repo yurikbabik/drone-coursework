@@ -16,7 +16,7 @@ from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from std_msgs.msg import String
 
-from cw32_core.geometry import inverse, transform_point
+from cw32_core.geometry import inverse, remaining_path, transform_point
 from cw32_core.obstacles import Box, check_obstacle, choose_dynamic, load_walls
 from cw32_core.pipeline import PlanningConfig
 from cw32_core.planners import AStarPlanner
@@ -67,7 +67,8 @@ class ObstacleSpawner(Node):
         if "dynamic" in self.pending and self.follow_since is not None and map_odom \
                 and now_s(self) - self.follow_since >= self.p.dynamic_delay and len(self.path) >= 2:
             odom_map = inverse(map_odom)
-            rest_path = [self.odom] + [transform_point(odom_map, q) for q in self.path[1:]]
+            # Лише попереду дрона: /mission/active_path містить і вже пройдену частину.
+            rest_path = remaining_path([transform_point(odom_map, q) for q in self.path], self.odom)
             found = choose_dynamic(self.rng, rest_path, self.odom, rest, self.walls,
                                    self.p.size, AStarPlanner(), self.cfg)
             self.finish("dynamic", *(found or (None, None, 0)), "" if found else "не знайдено місця")
@@ -79,7 +80,7 @@ class ObstacleSpawner(Node):
         if ok:  # наступна перешкода має лишати обхід і з урахуванням цієї
             self.walls.append(Box(x, y, 0.0, self.p.size / 2, self.p.size / 2))
         publish_event(self.events, self, "obstacle", kind=kind, seed=self.seed, x=x, y=y,
-                      size=self.p.size, attempts=attempts, spawned=ok, reason=reason)
+                      size=self.p.size, attempts=attempts, spawned=ok, reason=reason, drone=self.odom)
         log = self.get_logger().info if ok else self.get_logger().error
         log(f"перешкода {kind}: ({x}, {y}), seed={self.seed}, створено={ok} {reason}")
 

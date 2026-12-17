@@ -75,6 +75,14 @@ def point_segment_distance(p: Point, a: Point, b: Point) -> float:
     return distance(p, (a[0] + t * dx, a[1] + t * dy))
 
 
+def remaining_path(points, p: Point) -> list:
+    """Непройдена частина шляху: від точки p до кінця, починаючи з найближчого до p відрізка."""
+    if len(points) < 2:
+        return [p] + list(points[1:])
+    i = min(range(len(points) - 1), key=lambda k: point_segment_distance(p, points[k], points[k + 1]))
+    return [p] + list(points[i + 1:])
+
+
 def point_at_distance(points, s: float) -> Point:
     """Точка на ламаній на відстані s від її початку."""
     for a, b in zip(points[:-1], points[1:]):
