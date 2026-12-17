@@ -10,6 +10,7 @@ digraph mission_states {
     CHECK  [label="CHECK_READINESS\nтеми, TF, сервіси,\nprearm_check (FR-1)"];
     ARM    [label="ARMING\nGUIDED + arm (FR-2)"];
     TAKEOFF[label="TAKEOFF\nдо висоти польоту (FR-2)"];
+    HOVER  [label="HOVERING\nтестовий режим mode=hover:\nзависання hover_time", fillcolor="#f5f5f5"];
     SELECT [label="SELECT_WAYPOINT\nнаступна точка Pi (FR-4)"];
     PLAN   [label="PLANNING\nшлях A* від поточної\nпозиції (FR-5, FR-6)"];
     FOLLOW [label="FOLLOWING\nрух шляхом (FR-7)"];
@@ -26,24 +27,28 @@ digraph mission_states {
     CHECK  -> NOFLY   [label="тайм-аут готовності", color="#c62828", fontcolor="#c62828"];
     ARM    -> TAKEOFF [label="armed у GUIDED"];
     ARM    -> NOFLY   [label="відмова / тайм-аут", color="#c62828", fontcolor="#c62828"];
-    TAKEOFF-> SELECT  [label="висота ≥ 95 % цілі"];
+    TAKEOFF-> SELECT  [label="висота ≥ 90 % цілі"];
+    TAKEOFF-> HOVER   [label="mode=hover", style=dashed];
+    HOVER  -> LAND    [label="час вийшов", style=dashed];
     SELECT -> PLAN    [label="є наступна точка"];
     SELECT -> LAND    [label="точок більше немає"];
     PLAN   -> FOLLOW  [label="шлях знайдено\nі перевірено"];
     FOLLOW -> REACHED [label="відстань ≤ допуску"];
     REACHED-> SELECT  [label="утримання 1 с,\nподію записано"];
-    FOLLOW -> HOLD    [label="шлях заблоковано\nабо LiDAR < stop_distance", color="#ef6c00", fontcolor="#ef6c00"];
-    HOLD   -> PLAN    [label="швидкість = 0\n(перебудова)", color="#ef6c00", fontcolor="#ef6c00"];
+    FOLLOW -> HOLD    [label="monitor: шлях перекрито\nна карті або за LiDAR", color="#ef6c00", fontcolor="#ef6c00"];
+    HOLD   -> PLAN    [label="зупинився і минуло\nhold_min_time", color="#ef6c00", fontcolor="#ef6c00"];
     LAND   -> DONE    [label="приземлився,\nроззброєно"];
 
     // Аварійні переходи
+    HOLD    -> EMERG  [label="перебудов > max", color="#c62828", fontcolor="#c62828"];
     PLAN    -> EMERG  [label="шлях не знайдено\nза replan_timeout", color="#c62828", fontcolor="#c62828"];
     FOLLOW  -> EMERG  [label="тайм-аут ділянки", color="#c62828", fontcolor="#c62828"];
     TAKEOFF -> EMERG  [label="тайм-аут зльоту", color="#c62828", fontcolor="#c62828"];
-    any [label="будь-який стан у повітрі:\nвтрата одометрії/LiDAR/карти/TF,\nLiDAR < critical_distance,\nтайм-аут місії, відмова сервісу",
+    any [label="будь-який стан у повітрі:\nвтрата одометрії/LiDAR/карти/TF,\nLiDAR < critical_distance,\nтайм-аут місії",
          shape=note, fillcolor="#fce4ec"];
     any    -> EMERG   [color="#c62828", style=bold];
-    EMERG  -> ABORTED [label="приземлився або\nнеочікуване роззброєння"];
+    EMERG  -> ABORTED [label="приземлився\n(роззброєно)"];
+    disarm [label="неочікуване роззброєння:\nу повітрі → ABORTED,\nна землі → FAILED_ON_GROUND", shape=note, fillcolor="#fce4ec"];
 
     {rank=same; HOLD; REACHED}
     {rank=same; NOFLY; TAKEOFF}

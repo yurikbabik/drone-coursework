@@ -6,14 +6,14 @@ digraph planner_plugins {
     node  [fontname="DejaVu Sans", fontsize=11, shape=record, style=filled, fillcolor="#ffffff"];
     edge  [fontname="DejaVu Sans", fontsize=9];
 
-    node_ros [label="{planner (вузол ROS 2)|+ сервіс /planning/plan_path\l+ параметр planner.algorithm\l+ публікує /planning/path, /planning/stats\l}", fillcolor="#bbdefb"];
-    pipeline [label="{PlanningPipeline (без ROS)|1. OccupancyGrid → GridMap\l2. inflate(safety_margin)\l3. planner.plan(grid, start, goal)\l4. smoother.smooth(path, grid)\l5. PathStats (довжина, клітини, повороти)\l}", fillcolor="#e1f5fe"];
+    node_ros [label="{planner (вузол ROS 2)|+ сервіс /planning/plan_path (шлях + показники)\l+ параметр algorithm\l+ публікує /planning/path для RViz\l}", fillcolor="#bbdefb"];
+    pipeline [label="{plan_path() — pipeline.py (без ROS)|1. GridMap.padded: ціль поза картою → невідомі клітини\l2. build_cost_grid: відступ 0,6 м, невідоме = вартість 5\l3. planner.plan(grid, start, goal)\l4. smooth_path(mode)\l5. показники табл. 7\l}", fillcolor="#e1f5fe"];
     registry [label="{PLANNERS (реєстр)|\"astar\" → AStarPlanner\l\"weighted_astar\" → AStarPlanner(w=1.5)\l\"dijkstra\" → AStarPlanner(h=0)\l}", fillcolor="#fff9c4"];
     iface    [label="{«інтерфейс» PathPlanner|+ plan(grid, start, goal) → PlanResult\l}", fillcolor="#c8e6c9"];
-    result   [label="{PlanResult|cells, expanded, plan_time_ms, success, reason\l}", fillcolor="#f5f5f5"];
+    result   [label="{PlanResult|success, cells, expanded, reason\l}", fillcolor="#f5f5f5"];
     astar    [label="{AStarPlanner|neighbors: 4 \| 8\lheuristic: manhattan \| diagonal \| zero\lweight: 1.0 (варіант 32)\l}", fillcolor="#e8f5e9"];
     other    [label="{НовийАлгоритм (напр. Theta*)|додається новим класом +\lрядком у реєстрі\l}", fillcolor="#f5f5f5", style="filled,dashed"];
-    smooth   [label="{«інтерфейс» PathSmoother|none \| one_pass \| until_converged (базовий)\l}", fillcolor="#c8e6c9"];
+    smooth   [label="{smooth_path() — smoothing.py|none \| one_pass \| until_converged (базовий)\l}", fillcolor="#c8e6c9"];
 
     node_ros -> pipeline [label="викликає"];
     node_ros -> registry [label="обирає за\nпараметром"];
