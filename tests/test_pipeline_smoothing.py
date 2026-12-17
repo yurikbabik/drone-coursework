@@ -1,3 +1,5 @@
+import random
+
 import pytest
 
 from conftest import make_grid
@@ -70,3 +72,18 @@ def test_path_blocked_by_new_wall():
     assert path_blocked(costs, [(0.5, 2.5), (9.5, 2.5)])
     assert not path_blocked(costs, [(0.5, 0.5), (9.5, 0.5)])
     assert not path_blocked(costs, [(4.5, 2.5), (4.5, 5.5)], skip=1.5)   # старт у стіні пропускаємо
+    assert not path_blocked(costs, [(0.5, 0.5), (30.5, 0.5)])             # поза картою — невідомо
+    assert not path_blocked(costs, [(0.5, 0.5)])
+
+
+def test_fresh_plan_is_never_blocked_on_the_same_map():
+    """Регресія Т2: шлях впритул до зони відступу, origin не кратний кроку, точки на межі клітин."""
+    rng = random.Random(3)
+    for _ in range(40):
+        rows = ["".join("#" if rng.random() < 0.08 else "." for _ in range(40)) for _ in range(30)]
+        grid = make_grid(rows, resolution=0.05, origin=(-1.21, -1.25))
+        start = (rng.uniform(-1.2, 0.8), rng.uniform(-1.2, 0.2))
+        goal = (rng.uniform(-1.2, 0.8), rng.uniform(-1.2, 0.2))
+        out = plan_path(AStarPlanner(), grid, start, goal, PlanningConfig(safety_margin=0.1))
+        if out.success:
+            assert not path_blocked(build_cost_grid(grid, 0.1), out.points)

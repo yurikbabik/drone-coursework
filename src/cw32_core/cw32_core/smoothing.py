@@ -9,13 +9,17 @@ from cw32_core.grid import Cell, CostGrid
 MODES = ("none", "one_pass", "until_converged")
 
 
-def line_of_sight(grid: CostGrid, a: Cell, b: Cell) -> bool:
-    """Чи можна пролетіти прямо від центру клітини a до центру b."""
+def segment_cells(a: Cell, b: Cell) -> list:
+    """Клітини, через які проходить відрізок від центру a до центру b (без самої a)."""
     dr, dc = b[0] - a[0], b[1] - a[1]
     steps = 4 * max(abs(dr), abs(dc))  # крок чверть клітини, щоб не проскочити кут
-    return all(grid.is_free((math.floor(a[0] + 0.5 + dr * i / steps),
-                             math.floor(a[1] + 0.5 + dc * i / steps)))
-               for i in range(1, steps + 1))
+    return [(math.floor(a[0] + 0.5 + dr * i / steps), math.floor(a[1] + 0.5 + dc * i / steps))
+            for i in range(1, steps + 1)]
+
+
+def line_of_sight(grid: CostGrid, a: Cell, b: Cell) -> bool:
+    """Чи можна пролетіти прямо від центру клітини a до центру b."""
+    return all(grid.is_free(c) for c in segment_cells(a, b))
 
 
 def shortcut_pass(grid: CostGrid, points: list) -> tuple[list, bool]:

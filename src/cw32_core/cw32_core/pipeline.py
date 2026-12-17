@@ -6,10 +6,10 @@ import time
 from collections import deque
 from dataclasses import dataclass, field
 
-from cw32_core.geometry import count_turns, distance, path_length
+from cw32_core.geometry import count_turns, distance, path_length, point_at_distance
 from cw32_core.grid import CostGrid, GridMap, build_cost_grid
 from cw32_core.planners import PathPlanner
-from cw32_core.smoothing import smooth_path
+from cw32_core.smoothing import segment_cells, smooth_path
 
 
 @dataclass
@@ -83,15 +83,14 @@ def path_blocked(costs: CostGrid, points, skip: float = 0.3) -> bool:
     """Чи потрапляє шлях у перешкоду або зону відступу на новій карті (FR-9).
 
     Перші skip метрів не перевіряємо: дрон може якраз вилітати із зони відступу.
+    Відрізки перевіряються між клітинами вершин так само, як при згладжуванні (segment_cells):
+    точка на межі двох клітин інакше могла б потрапити то у вільну, то в заблоковану клітину,
+    і монітор забраковував би щойно побудований шлях. Клітини поза картою — невідомі, дозволені.
     """
-    step = costs.grid.resolution / 2
-    travelled = 0.0
-    for a, b in zip(points[:-1], points[1:]):
-        n = max(1, int(distance(a, b) / step))
-        for k in range(n + 1):
-            p = (a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n)
-            cell = costs.grid.world_to_cell(*p)
-            if travelled + distance(a, p) > skip and costs.grid.in_bounds(cell) and costs.blocked[cell]:
-                return True
-        travelled += distance(a, b)
-    return False
+    if len(points) < 2:
+        return False
+    start = point_at_distance(points, skip) if distance(points[0], points[1]) > skip else points[1]
+    rest = points[1:] if distance(points[0], points[1]) > skip else points[2:]
+    g = costs.grid
+    cells = [g.world_to_cell(*p) for p in [start] + list(rest)]
+    return any(g.in_bounds(c) and costs.blocked[c] for a, b in zip(cells, cells[1:]) for c in segment_cells(a, b))
