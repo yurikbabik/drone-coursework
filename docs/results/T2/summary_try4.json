@@ -1,0 +1,22 @@
+{
+  "scenario": "T2_route",
+  "study_parameter": "waypoint_tolerance",
+  "study_value": "0.20",
+  "planned_length_m": 5.838238867608126,
+  "travelled_m": 8.954288321353,
+  "plan_time_ms_total": 2643.302324000615,
+  "plan_time_ms_max": 507.4700510003822,
+  "expanded_cells": 35682,
+  "expanded_cells_all_plans": 337229,
+  "replans": 5,
+  "straight_moves": 132,
+  "diagonal_moves": 0,
+  "turns": 0,
+  "mission_time_s": 33.0,
+  "min_distance_m": 0.518664538860321,
+  "waypoint_errors_m": {},
+  "max_waypoint_error_m": null,
+  "result": "ABORTED",
+  "success": false,
+  "obstacles": []
+}
