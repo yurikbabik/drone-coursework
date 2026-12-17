@@ -22,7 +22,7 @@ class Monitor(Node):
     def __init__(self):
         super().__init__("monitor")
         self.p = declare(self, critical_distance=0.30, warn_distance=0.45, corridor_half_width=0.4,
-                         lidar_lookahead=2.0, safety_margin=0.6, occupied_threshold=51, rate=5.0, max_slam_drift=0.3,
+                         lidar_lookahead=2.0, safety_margin=0.6, block_tolerance=0.1, occupied_threshold=51, rate=5.0, max_slam_drift=0.3,
                          scan_timeout=1.0, odom_timeout=1.0, tf_timeout=0.5, map_timeout=10.0, status_timeout=2.0)
         self.pose = PoseSource(self, self.p.tf_timeout)
         self.seen = {}  # тема -> час останнього повідомлення
@@ -44,7 +44,10 @@ class Monitor(Node):
         elif name == "odom":
             self.odom = (msg.pose.pose.position.x, msg.pose.pose.position.y)
         elif name == "map":  # перешкоди, розширені на відступ, рахуємо раз на оновлення карти
-            self.costs = build_cost_grid(grid_from_msg(msg), self.p.safety_margin, self.p.occupied_threshold)
+            # Гістерезис: планувальник тримає повний відступ, а шлях скасовуємо, лише якщо перешкода
+            # зайшла в зону відступу глибше block_tolerance (інакше зсув стіни на клітину — вічні перебудови).
+            margin = self.p.safety_margin - self.p.block_tolerance
+            self.costs = build_cost_grid(grid_from_msg(msg), margin, self.p.occupied_threshold)
 
     def check(self):
         now, pose = now_s(self), self.pose.get()

@@ -87,3 +87,15 @@ def test_fresh_plan_is_never_blocked_on_the_same_map():
         out = plan_path(AStarPlanner(), grid, start, goal, PlanningConfig(safety_margin=0.1))
         if out.success:
             assert not path_blocked(build_cost_grid(grid, 0.1), out.points)
+
+
+def test_block_tolerance_hysteresis():
+    """Шлях по межі зони відступу (як його прокладає планувальник з відступом 0,6 м). Стіна «наросла»
+    на клітину: з повним відступом шлях блокується, з відступом мінус 0,1 м (monitor) — ні."""
+    wall_x = 20                                          # стіна в стовпці 20 (x = 1,00..1,05 м)
+    rows = ["." * wall_x + "#" + "." * 19] * 40
+    path = [(0.375, 0.2), (0.375, 1.8)]                  # центр клітини 7: 0,6 м до краю стіни
+    assert not path_blocked(build_cost_grid(make_grid(rows, 0.05), 0.6, 51), path)
+    grown = ["." * (wall_x - 1) + "##" + "." * 19] * 40
+    assert path_blocked(build_cost_grid(make_grid(grown, 0.05), 0.6, 51), path)
+    assert not path_blocked(build_cost_grid(make_grid(grown, 0.05), 0.5, 51), path)
