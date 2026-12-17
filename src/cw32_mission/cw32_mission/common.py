@@ -107,6 +107,10 @@ def run(node_class):
         rclpy.spin(node)
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
+    except Exception:
+        if rclpy.ok():
+            raise  # справжня помилка вузла
+        # Контекст уже закрив сигнал launch (у Humble spin тоді кидає RCLError) — штатне завершення.
     finally:
         if hasattr(node, "on_shutdown"):
             node.on_shutdown()
