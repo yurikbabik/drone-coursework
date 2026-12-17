@@ -1,0 +1,76 @@
+# Параметри всіх наших вузлів (NFR-2). Час — симуляційний (use_sim_time).
+# Значення варіанта 32: A* / 4 сусіди / манхеттенська / w=1,0; відступ 0,6 м; 0,8 м/с; допуск 0,20 м.
+/**:
+  ros__parameters:
+    use_sim_time: true
+    safety_margin: 0.6          # безпечний відступ, м (planner, monitor, obstacle_spawner)
+    flight_altitude: 1.5        # висота польоту, м (mission_manager, path_follower)
+    tf_timeout: 0.5             # TF map->base_link старша — вважається відсутньою, с
+
+mission_manager:
+  ros__parameters:
+    mode: mission               # mission — маршрут; hover — тест: зліт, зависання, посадка
+    waypoint_tolerance: 0.20    # досліджуваний параметр: 0.10 / 0.20 / 0.40 м
+    waypoint_hold_time: 1.0     # зупинка в точці перед наступною, с
+    hover_time: 10.0            # тривалість зависання в режимі hover, с
+    readiness_timeout: 120.0    # тайм-аути, с (розд. 8.5)
+    arm_timeout: 30.0
+    takeoff_timeout: 60.0
+    segment_timeout: 180.0
+    mission_timeout: 900.0
+    replan_timeout: 15.0        # якщо шлях не знайдено за цей час — безпечне завершення
+    max_replans_per_segment: 5
+    hold_min_time: 1.5          # мінімальне очікування після блокування (оновлення карти), с
+    stop_speed: 0.1             # «зупинився», якщо швидкість менша, м/с
+
+planner:
+  ros__parameters:
+    algorithm: astar            # astar | weighted_astar | dijkstra (NFR-8)
+    neighbors: 4
+    heuristic: manhattan
+    weight: 1.0
+    occupied_threshold: 65      # клітина /map з таким значенням і більше — перешкода
+    unknown_cost: 5.0           # невідома клітина дозволена, але дорожча
+    smoothing: until_converged  # none | one_pass | until_converged
+    map_timeout: 10.0           # карта старша — планування відхиляється, с
+
+path_follower:
+  ros__parameters:
+    max_speed: 0.8              # гранична швидкість варіанта 32, м/с
+    min_speed: 0.1
+    k_p: 0.8                    # v = k_p * залишок шляху
+    switch_radius: 0.3
+    corner_speed: 0.4
+    rate: 20.0                  # частота команд, Гц
+    altitude_kp: 0.8
+    max_climb: 0.5
+
+flight_interface:
+  ros__parameters:
+    cmd_timeout: 0.5            # немає команд довше — нульова швидкість, с
+    rate: 20.0
+
+monitor:
+  ros__parameters:
+    critical_distance: 0.30     # ближче — аварійна посадка, м
+    warn_distance: 0.45
+    corridor_half_width: 0.4    # коридор шляху для перевірки LiDAR, м
+    lidar_lookahead: 2.0
+    occupied_threshold: 65
+    rate: 5.0
+    scan_timeout: 1.0           # тайм-аути даних, с
+    odom_timeout: 1.0
+    map_timeout: 10.0           # Cartographer оновлює /map раз на 1 с реального часу (~3 с сим.)
+    status_timeout: 2.0
+
+mission_logger:
+  ros__parameters:
+    log_dir: log/runs
+    trajectory_period: 0.2
+
+obstacle_spawner:
+  ros__parameters:
+    scenario: none              # none | static | dynamic (див. config/scenarios)
+    size: 0.5
+    height: 2.5
+    world: maze

@@ -1,0 +1,7 @@
+# Т3: статична перешкода 0,5 м, створюється до зльоту. Точка лежить на шляху A* старт -> P1,
+# перевірено check_obstacle на світі maze: не на стіні, не на дроні, не в цілі, обхід є.
+obstacle_spawner:
+  ros__parameters:
+    scenario: static
+    static_x: -3.2
+    static_y: 5.7

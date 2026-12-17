@@ -1,0 +1,4 @@
+# Т2: маршрут без додаткової перешкоди.
+obstacle_spawner:
+  ros__parameters:
+    scenario: none

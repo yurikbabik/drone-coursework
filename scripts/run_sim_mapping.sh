@@ -4,6 +4,7 @@
 #   scripts/run_sim_mapping.sh              # у поточному терміналі (Ctrl+C — зупинка)
 #   scripts/run_sim_mapping.sh --background # у фоні; зупинка: scripts/stop_sim.sh
 # Додаткові аргументи передаються в ros2 launch, напр. gui:=false slam_rviz:=false
+# LAUNCH_FILE=mission.launch.py — інший launch з launch/ (так працює scripts/run_mission.sh).
 set -eo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -24,9 +25,10 @@ if [ -f "$PID_FILE" ] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then
     exit 1
 fi
 
-cmd=(ros2 launch "$ROOT/launch/sim_mapping.launch.py" "$@")
+LAUNCH_FILE="${LAUNCH_FILE:-sim_mapping.launch.py}"
+cmd=(ros2 launch "$ROOT/launch/$LAUNCH_FILE" "$@")
 if [ "$background" -eq 1 ]; then
-    LOG="$ROOT/log/sim_mapping_$(date +%Y%m%d_%H%M%S).log"
+    LOG="$ROOT/log/${LAUNCH_FILE%%.*}_$(date +%Y%m%d_%H%M%S).log"
     setsid nohup "${cmd[@]}" >"$LOG" 2>&1 < /dev/null &
     echo $! > "$PID_FILE"
     echo "Запущено у фоні, PID $(cat "$PID_FILE"), журнал: $LOG"

@@ -1,0 +1,7 @@
+# Т4: динамічна перешкода у випадковому місці на решті шляху через dynamic_delay с руху.
+# seed фіксований для повторюваності (-1 — випадковий; фактичний seed пишеться в журнал).
+obstacle_spawner:
+  ros__parameters:
+    scenario: dynamic
+    seed: 32
+    dynamic_delay: 5.0
