@@ -1,0 +1,36 @@
+{
+  "scenario": "T4_dynamic",
+  "study_parameter": "waypoint_tolerance",
+  "study_value": "0.20",
+  "planned_length_m": 14.474552085198479,
+  "travelled_m": 13.764183629332429,
+  "plan_time_ms_total": 4829.859526000291,
+  "plan_time_ms_max": 639.4813080005406,
+  "expanded_cells": 44258,
+  "expanded_cells_all_plans": 627219,
+  "replans": 15,
+  "straight_moves": 380,
+  "diagonal_moves": 0,
+  "turns": 8,
+  "mission_time_s": 57.6,
+  "min_distance_m": 0.48996299505233765,
+  "max_slam_drift_m": 0.2942666743496511,
+  "waypoint_errors_m": {},
+  "max_waypoint_error_m": null,
+  "result": "ABORTED",
+  "success": false,
+  "obstacles": [
+    {
+      "t": 3.0,
+      "type": "obstacle",
+      "kind": "static",
+      "seed": 32,
+      "x": -3.2,
+      "y": 5.7,
+      "size": 0.5,
+      "attempts": 1,
+      "spawned": true,
+      "reason": ""
+    }
+  ]
+}
