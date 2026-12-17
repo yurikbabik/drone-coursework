@@ -26,7 +26,7 @@ class MissionManager(Node):
         self.p = declare(self, mode="mission", route_file="", flight_altitude=1.5, waypoint_tolerance=0.2,
                          waypoint_hold_time=1.0, hover_time=10.0, readiness_timeout=120.0, arm_timeout=30.0,
                          takeoff_timeout=60.0, segment_timeout=180.0, mission_timeout=900.0,
-                         replan_timeout=15.0, max_replans_per_segment=5, hold_min_time=1.5,
+                         replan_timeout=15.0, max_replans_per_segment=15, hold_min_time=1.5,
                          stop_speed=0.1, tf_timeout=0.5)
         if self.p.mode not in ("mission", "hover"):
             raise ValueError("mode має бути mission або hover")

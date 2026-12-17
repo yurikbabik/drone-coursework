@@ -19,7 +19,7 @@ mission_manager:
     mission_timeout: 900.0
     flight_altitude: 1.5        # висота зльоту над землею, м
     replan_timeout: 15.0        # якщо шлях не знайдено за цей час — безпечне завершення
-    max_replans_per_segment: 5
+    max_replans_per_segment: 15  # карта спочатку невідома: кожна нова стіна — перебудова
     hold_min_time: 1.5          # мінімальне очікування після блокування (оновлення карти), с
     stop_speed: 0.1             # «зупинився», якщо швидкість менша, м/с
 

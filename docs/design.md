@@ -109,9 +109,9 @@
 | усі (`/**`) | `use_sim_time`, `safety_margin`, `tf_timeout` | true, **0,6 м**, 0,5 с |
 | mission_manager | `flight_altitude`, `waypoint_hold_time`, `hover_time` | 1,5 м, 1,0 с, 10 с |
 | | тайм-аути готовності / arm / зльоту / ділянки / місії / перепланування | 120 / 30 / 60 / 180 / 900 / 15 с |
-| | `max_replans_per_segment`, `hold_min_time`, `stop_speed` | 5, 1,5 с, 0,1 м/с |
+| | `max_replans_per_segment`, `hold_min_time`, `stop_speed` | 15, 1,5 с, 0,1 м/с |
 | planner | `algorithm`, `neighbors`, `heuristic`, `weight` | `astar`, 4, `manhattan`, 1,0 |
-| | `occupied_threshold`, `unknown_cost`, `smoothing`, `map_timeout` | 65, 5,0, `until_converged`, 10 с |
+| | `occupied_threshold`, `unknown_cost`, `smoothing`, `map_timeout` | 51, 5,0, `until_converged`, 10 с |
 | path_follower | `max_speed`, `min_speed`, `k_p`, `switch_radius`, `corner_speed`, `rate` | **0,8**, 0,1 м/с, 0,8, 0,3 м, 0,4 м/с, 20 Гц |
 | flight_interface | `cmd_timeout`, `rate` | 0,5 с, 20 Гц |
 | monitor | `critical_distance`, `warn_distance`, `corridor_half_width`, `lidar_lookahead` | 0,30, 0,45, 0,4, 2,0 м |
@@ -168,7 +168,7 @@ T4_dynamic), `waypoint_tolerance` (**0,20**; експерименти 0,10 / 0,4
 | `PLANNING` | стоп; запит шляху раз на 1 с | path_found → `FOLLOWING`; timeout (15 с) → `EMERGENCY_LANDING` |
 | `FOLLOWING` | рух | e ≤ допуску → `WAYPOINT_REACHED`; blocked → `HOLD_BLOCKED`; timeout → `EMERGENCY_LANDING` |
 | `WAYPOINT_REACHED` | стоп, подія `waypoint` з похибкою e, утримання 1 с | done → `SELECT_WAYPOINT` |
-| `HOLD_BLOCKED` | стоп, лічильник перебудов + 1 | зупинився і ≥ 1,5 с → `PLANNING`; > 5 перебудов → `EMERGENCY_LANDING` |
+| `HOLD_BLOCKED` | стоп, лічильник перебудов + 1 | зупинився і ≥ 1,5 с → `PLANNING`; > 15 перебудов → `EMERGENCY_LANDING` |
 | `LANDING`, `EMERGENCY_LANDING` | стоп, режим LAND | роззброєно → `COMPLETED` / `ABORTED` |
 
 Глобально: у повітрі `CRITICAL` від monitor або тайм-аут місії → `EMERGENCY_LANDING`;
