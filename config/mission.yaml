@@ -4,13 +4,12 @@
   ros__parameters:
     use_sim_time: true
     safety_margin: 0.6          # безпечний відступ, м (planner, monitor, obstacle_spawner)
-    flight_altitude: 1.5        # висота польоту, м (mission_manager, path_follower)
     tf_timeout: 0.5             # TF map->base_link старша — вважається відсутньою, с
 
+# mode (mission | hover), route_file і waypoint_tolerance (0.10 / 0.20 / 0.40 м) задає
+# launch/mission.launch.py аргументами: секція вузла тут мала б над ними пріоритет.
 mission_manager:
   ros__parameters:
-    mode: mission               # mission — маршрут; hover — тест: зліт, зависання, посадка
-    waypoint_tolerance: 0.20    # досліджуваний параметр: 0.10 / 0.20 / 0.40 м
     waypoint_hold_time: 1.0     # зупинка в точці перед наступною, с
     hover_time: 10.0            # тривалість зависання в режимі hover, с
     readiness_timeout: 120.0    # тайм-аути, с (розд. 8.5)
@@ -18,6 +17,7 @@ mission_manager:
     takeoff_timeout: 60.0
     segment_timeout: 180.0
     mission_timeout: 900.0
+    flight_altitude: 1.5        # висота зльоту над землею, м
     replan_timeout: 15.0        # якщо шлях не знайдено за цей час — безпечне завершення
     max_replans_per_segment: 5
     hold_min_time: 1.5          # мінімальне очікування після блокування (оновлення карти), с
@@ -42,8 +42,6 @@ path_follower:
     switch_radius: 0.3
     corner_speed: 0.4
     rate: 20.0                  # частота команд, Гц
-    altitude_kp: 0.8
-    max_climb: 0.5
 
 flight_interface:
   ros__parameters:
@@ -63,9 +61,8 @@ monitor:
     map_timeout: 10.0           # Cartographer оновлює /map раз на 1 с реального часу (~3 с сим.)
     status_timeout: 2.0
 
-mission_logger:
+mission_logger:                 # log_dir, run_id, scenario, study_* — з launch
   ros__parameters:
-    log_dir: log/runs
     trajectory_period: 0.2
 
 obstacle_spawner:

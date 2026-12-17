@@ -34,14 +34,14 @@ class MissionManager(Node):
         self.fsm = MissionFSM()
         self.pose = PoseSource(self, self.p.tf_timeout)
         self.events = self.create_publisher(String, "/mission/events", 50)
-        self.ap = ArduPilotClient(self, lambda name: self.event("service_failed", service=name))
+        self.ap = ArduPilotClient(self, self.on_service_failed)
         self.plan_client = self.create_client(PlanPath, "/planning/plan_path")
         self.path_pub = self.create_publisher(Path, "/mission/active_path", 10)
         self.create_subscription(Odometry, "/odometry", self.on_odom, qos_profile_sensor_data)
         self.create_subscription(String, "/safety/status", self.on_safety, 10)
         self.create_subscription(String, "/path_monitor/blocked", self.on_blocked, 10)
         self.targets, self.index, self.replans = None, 0, 0
-        self.z = self.speed = 0.0
+        self.z = self.z_ground = self.speed = 0.0
         self.safety, self.blocked, self.was_armed = "", None, False
         self.plan_future, self.last_plan = None, -1e9
         self.t_state = self.t_segment = now_s(self)
@@ -57,6 +57,13 @@ class MissionManager(Node):
         if msg.data.startswith("CRITICAL") and not self.safety.startswith("CRITICAL"):
             self.get_logger().error(msg.data)
         self.safety = msg.data
+
+    def on_service_failed(self, name):
+        if name == "prearm":  # ArduPilot ще не готовий (EKF) — це очікування, а не відмова
+            self.get_logger().info("prearm: ще не готовий", throttle_duration_sec=5.0)
+        else:
+            self.get_logger().warn(f"відмова сервісу {name}")
+            self.event("service_failed", service=name)
 
     def on_blocked(self, msg):
         if self.fsm.state == S.FOLLOWING:
@@ -96,6 +103,8 @@ class MissionManager(Node):
         self.event("state", state=new.value, prev=old.value, trigger=event, waypoint=self.index)
         if new in STOP_STATES:
             self.path_pub.publish(make_path(self, []))  # порожній шлях = нульова швидкість
+        if new == S.ARMING:
+            self.z_ground = self.z  # odom z на землі (~0,2 м): висоту рахуємо від неї
         if new == S.TAKEOFF:
             self.t_takeoff = now
         if new == S.WAYPOINT_REACHED:
@@ -138,7 +147,7 @@ class MissionManager(Node):
         return None
 
     def on_takeoff(self, now, pose):
-        if self.z >= 0.9 * self.p.flight_altitude:
+        if self.z - self.z_ground >= 0.9 * self.p.flight_altitude:
             return "hover_test" if self.p.mode == "hover" else "altitude_reached"
         if self.elapsed(now) > self.p.takeoff_timeout:
             return "timeout"
