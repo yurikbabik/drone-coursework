@@ -1,0 +1,51 @@
+// Діаграма станів місії (mission_manager).
+// Рендер: dot -Tpng -Gdpi=150 docs/diagrams/mission_states.dot -o docs/diagrams/mission_states.png
+digraph mission_states {
+    graph [rankdir=TB, fontname="DejaVu Sans", fontsize=13, nodesep=0.45, ranksep=0.45,
+           label="Стани місії: від перевірки готовності до посадки й аварійного завершення\n(тайм-аути — у часі симуляції)", labelloc=t];
+    node  [fontname="DejaVu Sans", fontsize=11, shape=box, style="rounded,filled", fillcolor="#e3f2fd"];
+    edge  [fontname="DejaVu Sans", fontsize=9, color="#37474f"];
+
+    start [shape=circle, label="", width=0.25, style=filled, fillcolor="#212121"];
+    CHECK  [label="CHECK_READINESS\nтеми, TF, сервіси,\nprearm_check (FR-1)"];
+    ARM    [label="ARMING\nGUIDED + arm (FR-2)"];
+    TAKEOFF[label="TAKEOFF\nдо висоти польоту (FR-2)"];
+    SELECT [label="SELECT_WAYPOINT\nнаступна точка Pi (FR-4)"];
+    PLAN   [label="PLANNING\nшлях A* від поточної\nпозиції (FR-5, FR-6)"];
+    FOLLOW [label="FOLLOWING\nрух шляхом (FR-7)"];
+    REACHED[label="WAYPOINT_REACHED\nнульова швидкість,\nпохибка e ≤ 0,20 м (FR-8)"];
+    HOLD   [label="HOLD_BLOCKED\nзупинка, скасування\nстарого шляху (FR-9, FR-10)", fillcolor="#fff3e0"];
+    LAND   [label="LANDING\nрежим LAND (FR-11)"];
+    DONE   [label="COMPLETED\nусі точки, штатна посадка", fillcolor="#c8e6c9"];
+    NOFLY  [label="FAILED_ON_GROUND\nне злітали: двигуни\nне вмикаються", fillcolor="#ffcdd2"];
+    EMERG  [label="EMERGENCY_LANDING\nзупинка + LAND\nна місці (FR-12)", fillcolor="#ffcdd2"];
+    ABORTED[label="ABORTED\nаварійно завершено,\nзвіт у журналі", fillcolor="#ef9a9a"];
+
+    start  -> CHECK;
+    CHECK  -> ARM     [label="усе готово"];
+    CHECK  -> NOFLY   [label="тайм-аут готовності", color="#c62828", fontcolor="#c62828"];
+    ARM    -> TAKEOFF [label="armed у GUIDED"];
+    ARM    -> NOFLY   [label="відмова / тайм-аут", color="#c62828", fontcolor="#c62828"];
+    TAKEOFF-> SELECT  [label="висота ≥ 95 % цілі"];
+    SELECT -> PLAN    [label="є наступна точка"];
+    SELECT -> LAND    [label="точок більше немає"];
+    PLAN   -> FOLLOW  [label="шлях знайдено\nі перевірено"];
+    FOLLOW -> REACHED [label="відстань ≤ допуску"];
+    REACHED-> SELECT  [label="утримання 1 с,\nподію записано"];
+    FOLLOW -> HOLD    [label="шлях заблоковано\nабо LiDAR < stop_distance", color="#ef6c00", fontcolor="#ef6c00"];
+    HOLD   -> PLAN    [label="швидкість = 0\n(перебудова)", color="#ef6c00", fontcolor="#ef6c00"];
+    LAND   -> DONE    [label="приземлився,\nроззброєно"];
+
+    // Аварійні переходи
+    PLAN    -> EMERG  [label="шлях не знайдено\nза replan_timeout", color="#c62828", fontcolor="#c62828"];
+    FOLLOW  -> EMERG  [label="тайм-аут ділянки", color="#c62828", fontcolor="#c62828"];
+    TAKEOFF -> EMERG  [label="тайм-аут зльоту", color="#c62828", fontcolor="#c62828"];
+    any [label="будь-який стан у повітрі:\nвтрата одометрії/LiDAR/карти/TF,\nLiDAR < critical_distance,\nтайм-аут місії, відмова сервісу",
+         shape=note, fillcolor="#fce4ec"];
+    any    -> EMERG   [color="#c62828", style=bold];
+    EMERG  -> ABORTED [label="приземлився або\nнеочікуване роззброєння"];
+
+    {rank=same; HOLD; REACHED}
+    {rank=same; NOFLY; TAKEOFF}
+    {rank=same; DONE; ABORTED}
+}

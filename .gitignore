@@ -1,0 +1,34 @@
+# --- Згенеровані каталоги colcon (методичка, розд. 11: не зберігати build/install/log) ---
+build/
+install/
+log/
+
+# --- Робочий каталог симуляції: eeprom.bin, журнали SITL, terrain, згенеровані світи ---
+run/
+eeprom.bin
+mav.parm
+mav.tlog
+mav.tlog.raw
+*.tlog
+*.BIN
+terrain/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+
+# --- Сторонні бінарні файли (методичка, розд. 11) ---
+# Методичні вказівки — матеріал кафедри, не частина рішення.
+metodychka.pdf
+
+# --- Редактори й ОС ---
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store

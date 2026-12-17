@@ -1,0 +1,26 @@
+// Будова замінного планувальника (NFR-8, NFR-11).
+// Рендер: dot -Tpng -Gdpi=150 docs/diagrams/planner_plugins.dot -o docs/diagrams/planner_plugins.png
+digraph planner_plugins {
+    graph [rankdir=TB, fontname="DejaVu Sans", fontsize=13, nodesep=0.5, ranksep=0.55,
+           label="Замінний планувальник: вузол залежить лише від інтерфейсу, алгоритм обирається параметром", labelloc=t];
+    node  [fontname="DejaVu Sans", fontsize=11, shape=record, style=filled, fillcolor="#ffffff"];
+    edge  [fontname="DejaVu Sans", fontsize=9];
+
+    node_ros [label="{planner (вузол ROS 2)|+ сервіс /planning/plan_path\l+ параметр planner.algorithm\l+ публікує /planning/path, /planning/stats\l}", fillcolor="#bbdefb"];
+    pipeline [label="{PlanningPipeline (без ROS)|1. OccupancyGrid → GridMap\l2. inflate(safety_margin)\l3. planner.plan(grid, start, goal)\l4. smoother.smooth(path, grid)\l5. PathStats (довжина, клітини, повороти)\l}", fillcolor="#e1f5fe"];
+    registry [label="{PLANNERS (реєстр)|\"astar\" → AStarPlanner\l\"weighted_astar\" → AStarPlanner(w=1.5)\l\"dijkstra\" → AStarPlanner(h=0)\l}", fillcolor="#fff9c4"];
+    iface    [label="{«інтерфейс» PathPlanner|+ plan(grid, start, goal) → PlanResult\l}", fillcolor="#c8e6c9"];
+    result   [label="{PlanResult|cells, expanded, plan_time_ms, success, reason\l}", fillcolor="#f5f5f5"];
+    astar    [label="{AStarPlanner|neighbors: 4 \| 8\lheuristic: manhattan \| diagonal \| zero\lweight: 1.0 (варіант 32)\l}", fillcolor="#e8f5e9"];
+    other    [label="{НовийАлгоритм (напр. Theta*)|додається новим класом +\lрядком у реєстрі\l}", fillcolor="#f5f5f5", style="filled,dashed"];
+    smooth   [label="{«інтерфейс» PathSmoother|none \| one_pass \| until_converged (базовий)\l}", fillcolor="#c8e6c9"];
+
+    node_ros -> pipeline [label="викликає"];
+    node_ros -> registry [label="обирає за\nпараметром"];
+    registry -> iface    [style=dashed, label="створює"];
+    pipeline -> iface    [label="plan()"];
+    pipeline -> smooth   [label="smooth()"];
+    iface -> result      [style=dotted, arrowhead=none];
+    astar -> iface       [arrowhead=empty, label="реалізує"];
+    other -> iface       [arrowhead=empty, style=dashed, label="реалізує"];
+}

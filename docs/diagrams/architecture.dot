@@ -1,0 +1,68 @@
+// Схема обміну даними між вузлами ROS 2 (варіант 32).
+// Рендер: dot -Tpng -Gdpi=150 docs/diagrams/architecture.dot -o docs/diagrams/architecture.png
+digraph architecture {
+    graph [rankdir=TB, fontname="DejaVu Sans", fontsize=14, newrank=true, nodesep=0.6, ranksep=0.85,
+           splines=true, label="Схема обміну даними: теми — суцільні лінії, сервіси та дії — пунктир", labelloc=t];
+    node  [fontname="DejaVu Sans", fontsize=11, shape=box, style="rounded,filled", fillcolor="#ffffff", width=2.2];
+    edge  [fontname="DejaVu Sans", fontsize=9, color="#455a64"];
+
+    subgraph cluster_infra {
+        label="Інфраструктура (готові пакети: ~/ardu_ws, apt)"; style="rounded,filled"; fillcolor="#eceff1"; color="#90a4ae";
+        gazebo [label="Gazebo Sim\nсвіт maze, iris, 2D LiDAR", fillcolor="#cfd8dc"];
+        sitl   [label="ArduPilot SITL\nArduCopter 4.8", fillcolor="#cfd8dc"];
+        agent  [label="micro_ros_agent\nDDS ↔ ArduPilot", fillcolor="#cfd8dc"];
+        bridge [label="ros_gz_bridge", fillcolor="#cfd8dc"];
+        carto  [label="Cartographer\nSLAM 2D", fillcolor="#cfd8dc"];
+    }
+
+    subgraph cluster_ours {
+        label="Наші вузли (пакет cw32_mission)"; style="rounded,filled"; fillcolor="#e3f2fd"; color="#64b5f6";
+        fif      [label="flight_interface\nєдиний адаптер ArduPilot:\nрежим, arm, зліт, посадка,\nкоманди швидкості + сторож", fillcolor="#c8e6c9"];
+        safety   [label="safety_monitor\nсвіжість даних, LiDAR,\nроззброєння", fillcolor="#ffcdd2"];
+        monitor  [label="path_monitor\nчи заблоковано\nпоточний шлях", fillcolor="#bbdefb"];
+        planner  [label="planner\nкарта → сітка з відступом,\nзамінний алгоритм (A*),\nзгладжування", fillcolor="#bbdefb"];
+        mission  [label="mission_manager\nавтомат станів місії,\nмаршрут, допуск точки", fillcolor="#90caf9", penwidth=2];
+        follower [label="path_follower\nрух шляхом,\nшвидкість ≤ 0,8 м/с", fillcolor="#bbdefb"];
+        logger   [label="mission_logger\nподії й показники", fillcolor="#fff9c4"];
+    }
+    rviz    [label="RViz", fillcolor="#f5f5f5", width=1];
+    spawner [label="obstacle_spawner\n(лише Т3/Т4)", style="rounded,dashed,filled", fillcolor="#f5f5f5"];
+
+    {rank=same; gazebo; sitl; agent; bridge; carto}
+    {rank=same; fif; safety; monitor; planner}
+    {rank=same; mission; follower}
+
+    // Інфраструктура між собою
+    gazebo -> sitl   [label="JSON/UDP\nlockstep", dir=both];
+    sitl   -> agent  [label="XRCE-DDS", dir=both];
+    gazebo -> bridge [label="gz-теми"];
+    bridge -> carto  [label="/scan,\n/odometry, TF"];
+    spawner -> gazebo [label="gz srv\n/world/maze/create", style=dashed];
+
+    // Інфраструктура → наші вузли
+    agent  -> fif     [label="/ap/v1/status\n/ap/v1/pose/filtered"];
+    fif    -> agent   [label="/ap/v1/cmd_vel\nsrv mode_switch, arm_motors,\nexperimental/takeoff", style=dashed, color="#2e7d32", fontcolor="#2e7d32"];
+    bridge -> safety  [label="/scan, /odometry"];
+    bridge -> monitor [label="/scan"];
+    carto  -> monitor [label="/map"];
+    carto  -> planner [label="/map"];
+
+    // Логіка місії
+    fif     -> mission  [label="/uav/status"];
+    fif     -> safety   [label="/uav/status", constraint=false];
+    mission -> fif      [label="srv /uav/set_mode, /uav/arm,\n/uav/takeoff, /uav/land", style=dashed];
+    safety  -> mission  [label="/safety/status"];
+    monitor -> mission  [label="/path_monitor/blocked"];
+    mission -> planner  [label="srv /planning/plan_path", style=dashed, dir=both];
+    mission -> follower [label="action /follow_path\n(шлях, допуск, скасування)", style=dashed, dir=both];
+    follower -> fif     [label="/uav/cmd_vel\n(кадр map, 20 Гц)", color="#2e7d32", fontcolor="#2e7d32"];
+    safety  -> follower [label="STOP → нуль"];
+    follower -> monitor [label="/mission/active_path"];
+
+    // Журнал і візуалізація
+    mission -> logger [label="/mission/state, /mission/event"];
+    planner -> logger [label="/planning/stats"];
+    bridge  -> logger [label="/odometry (еталон)", style=dotted];
+    planner -> rviz   [label="/planning/path,\n/planning/inflated_map", style=dotted];
+    carto   -> mission [label="TF map → base_link", style=dotted, constraint=false];
+}
