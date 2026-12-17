@@ -9,7 +9,6 @@
 """
 import csv
 import json
-import math
 import os
 import sqlite3
 import sys
@@ -76,17 +75,12 @@ def main(run_dir, bag_dir, out_png):
     ax.plot(*start, marker="s", ms=9, color=TEXT, mec="white", mew=2, zorder=6)
     ax.annotate("Старт", start, xytext=(8, -14), textcoords="offset points", color=TEXT, fontsize=9)
     errors = summary["waypoint_errors_m"]
-    # Справжня похибка: ціль (кадр map) проти еталонної позиції /odometry у момент досягнення.
-    wp_t = {e["index"]: e["t"] for e in events if e["type"] == "waypoint"}
-    def odom_at(t):
-        r = min(traj, key=lambda r: abs(r["t"] - t))
-        return r["x"], r["y"]
-    true_err = {i: math.dist(route["targets"][i], odom_at(t)) for i, t in wp_t.items()}
+    # Похибка e — з журналу: ціль і /odometry в момент досягнення (кадр odom).
     offsets = [(10, 8), (-30, 10), (8, 10), (8, 10), (8, -16)]
     for i, (x, y) in enumerate(route["targets"]):
         ax.add_patch(Circle((x, y), 0.20, facecolor="none", edgecolor=TEXT, lw=1, zorder=5))
         ax.plot(x, y, marker="o", ms=8, color="white", mec=TEXT, mew=2, zorder=6)
-        label = f"P{i + 1}  e(map) = {errors[str(i)]:.2f}, e(odom) = {true_err[i]:.2f} м" if i in true_err else f"P{i + 1}"
+        label = f"P{i + 1}  e = {errors[str(i)]:.3f} м" if str(i) in errors else f"P{i + 1}"
         ax.annotate(label, (x, y), xytext=offsets[i % len(offsets)],
                     textcoords="offset points", color=TEXT, fontsize=9, zorder=7,
                     bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="none", alpha=0.85))
@@ -109,10 +103,10 @@ def main(run_dir, bag_dir, out_png):
     ax.set_xlim(min(xs) - 1.5, max(xs) + 1.5)
     ax.set_ylim(min(ys) - 1.5, max(ys) + 1.5)
     s = summary
-    ax.set_title(f"{run.name}: {s['result']} за кадром map (SLAM), час місії {s['mission_time_s']:.1f} с, "
+    ax.set_title(f"{run.name}: {s['result']}, час місії {s['mission_time_s']:.1f} с, "
                  f"перебудов {s['replans']}, мін. LiDAR {s['min_distance_m']:.2f} м\n"
-                 f"Шляхи й цілі — у кадрі map; траєкторія — еталон /odometry. "
-                 f"Макс. похибка: map {max(errors.values()):.2f} м, odom {max(true_err.values(), default=0):.2f} м",
+                 f"Шляхи — у кадрі map; траєкторія й похибка e — за еталоном /odometry. "
+                 f"Макс. розбіжність SLAM: {s.get('max_slam_drift_m', float('nan')):.3f} м",
                  fontsize=9, color=TEXT, loc="left")
     fig.tight_layout()
     fig.savefig(out_png)

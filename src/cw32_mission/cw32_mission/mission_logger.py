@@ -35,7 +35,7 @@ class MissionLogger(Node):
                       for n in ("events.csv", "trajectory.csv")]
         self.events_csv, self.traj_csv = (csv.writer(f) for f in self.files)
         self.events_csv.writerow(["t", "type", "data"])
-        self.traj_csv.writerow(["t", "x", "y", "z", "speed"])
+        self.traj_csv.writerow(["t", "x", "y", "z", "speed", "slam_drift"])
         self.create_subscription(String, "/mission/events", self.on_event, 50)
         self.create_subscription(Odometry, "/odometry", self.on_odom, qos_profile_sensor_data)
         self.create_subscription(LaserScan, "/scan", self.on_scan, qos_profile_sensor_data)
@@ -60,13 +60,14 @@ class MissionLogger(Node):
     def on_odom(self, msg):
         p, v = msg.pose.pose.position, msg.twist.twist.linear
         self.metrics.on_odometry((p.x, p.y), self.airborne)
+        drift = slam_drift(self.pose.map_from_odom(), (p.x, p.y))
         if self.airborne:
-            self.metrics.on_drift(slam_drift(self.pose.map_from_odom(), (p.x, p.y)))
+            self.metrics.on_drift(drift)
         t = now_s(self)
         if t - self.last_row >= self.p.trajectory_period:
             self.last_row = t
             self.traj_csv.writerow([round(t, 3), round(p.x, 3), round(p.y, 3), round(p.z, 3),
-                                    round((v.x ** 2 + v.y ** 2) ** 0.5, 3)])
+                                    round((v.x ** 2 + v.y ** 2) ** 0.5, 3), round(drift, 3)])
 
     def on_scan(self, msg):
         if self.airborne:  # «найменше коректне значення LiDAR під час польоту»
