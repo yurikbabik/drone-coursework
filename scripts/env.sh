@@ -63,6 +63,10 @@ case "$-" in *u*) _cw_had_nounset=1; set +u ;; *) _cw_had_nounset=0 ;; esac
 source "/opt/ros/$ROS_DISTRO_EXPECTED/setup.bash"
 # shellcheck disable=SC1090
 source "$ARDU_WS/install/setup.bash"
+# Наші пакети (cw32_*), якщо вже зібрані: scripts/build.sh
+if [ -f "$CW_ROOT/install/setup.bash" ]; then
+    source "$CW_ROOT/install/setup.bash"
+fi
 [ "$_cw_had_nounset" -eq 1 ] && set -u
 unset _cw_had_nounset
 

@@ -6,7 +6,6 @@
 import heapq
 import itertools
 import math
-import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 
@@ -81,8 +80,9 @@ class AStarPlanner(PathPlanner):
 
 PLANNERS = {
     "astar": AStarPlanner,  # варіант A (32): параметри з config/planner.yaml
-    "weighted_astar": lambda **kw: AStarPlanner(**{"neighbors": 8, "heuristic": "diagonal", "weight": 1.5, **kw}),
-    "dijkstra": lambda **kw: AStarPlanner(**{"neighbors": 8, "heuristic": "zero", "weight": 0.0, **kw}),
+    # Інші варіанти методички мають фіксовані параметри, тому параметри з YAML ігнорують.
+    "weighted_astar": lambda **_: AStarPlanner(8, "diagonal", 1.5),
+    "dijkstra": lambda **_: AStarPlanner(8, "zero", 0.0),
 }
 
 
@@ -90,10 +90,3 @@ def create_planner(name: str, **params) -> PathPlanner:
     if name not in PLANNERS:
         raise ValueError(f"невідомий алгоритм '{name}', доступні: {sorted(PLANNERS)}")
     return PLANNERS[name](**params)
-
-
-def timed_plan(planner: PathPlanner, grid: CostGrid, start: Cell, goal: Cell):
-    """Виконати планування й повернути (результат, час у мс)."""
-    t0 = time.perf_counter()
-    result = planner.plan(grid, start, goal)
-    return result, (time.perf_counter() - t0) * 1000.0

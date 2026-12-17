@@ -60,7 +60,7 @@ def load_walls(sdf_path: str, model: str = "maze") -> list[Box]:
     return walls
 
 
-def rasterize(boxes: list[Box], resolution: float = 0.05, pad: float = 1.0) -> GridMap:
+def rasterize(boxes: list[Box], resolution: float = 0.1, pad: float = 1.0) -> GridMap:
     """Повністю відома карта світу: 100 — всередині прямокутника, 0 — вільно."""
     ext = [max(b.half_x, b.half_y) for b in boxes]
     lo_x = min(b.cx - e for b, e in zip(boxes, ext)) - pad

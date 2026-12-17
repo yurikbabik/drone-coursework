@@ -1,0 +1,14 @@
+# Запит до планувальника: шлях від поточного положення до контрольної точки (кадр map).
+geometry_msgs/Point start
+geometry_msgs/Point goal
+---
+bool success
+string reason
+nav_msgs/Path path            # вершини скороченого шляху
+float64 plan_time_ms          # від отримання карти й цілі до готового шляху
+int32 expanded_cells
+float64 planned_length_m
+float64 raw_length_m
+int32 straight_moves
+int32 diagonal_moves
+int32 turns
