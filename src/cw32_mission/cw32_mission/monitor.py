@@ -21,7 +21,7 @@ class Monitor(Node):
     def __init__(self):
         super().__init__("monitor")
         self.p = declare(self, critical_distance=0.30, warn_distance=0.45, corridor_half_width=0.4,
-                         lidar_lookahead=2.0, safety_margin=0.6, occupied_threshold=65, rate=5.0,
+                         lidar_lookahead=2.0, safety_margin=0.6, occupied_threshold=51, rate=5.0,
                          scan_timeout=1.0, odom_timeout=1.0, tf_timeout=0.5, map_timeout=10.0, status_timeout=2.0)
         self.pose = PoseSource(self, self.p.tf_timeout)
         self.seen = {}  # тема -> час останнього повідомлення

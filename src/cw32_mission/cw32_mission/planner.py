@@ -12,7 +12,7 @@ class Planner(Node):
     def __init__(self):
         super().__init__("planner")
         self.p = declare(self, algorithm="astar", neighbors=4, heuristic="manhattan", weight=1.0,
-                         safety_margin=0.6, occupied_threshold=65, unknown_cost=5.0,
+                         safety_margin=0.6, occupied_threshold=51, unknown_cost=5.0,
                          smoothing="until_converged", map_timeout=10.0)
         self.planner = create_planner(self.p.algorithm, neighbors=self.p.neighbors,
                                       heuristic=self.p.heuristic, weight=self.p.weight)

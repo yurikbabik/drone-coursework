@@ -29,7 +29,7 @@ planner:
     neighbors: 4
     heuristic: manhattan
     weight: 1.0
-    occupied_threshold: 65      # клітина /map з таким значенням і більше — перешкода
+    occupied_threshold: 51      # Cartographer: влучання 0,55, промах 0,49 — зайнято, якщо > 50
     unknown_cost: 5.0           # невідома клітина дозволена, але дорожча
     smoothing: until_converged  # none | one_pass | until_converged
     map_timeout: 10.0           # карта старша — планування відхиляється, с
@@ -54,7 +54,7 @@ monitor:
     warn_distance: 0.45
     corridor_half_width: 0.4    # коридор шляху для перевірки LiDAR, м
     lidar_lookahead: 2.0
-    occupied_threshold: 65
+    occupied_threshold: 51
     rate: 5.0
     scan_timeout: 1.0           # тайм-аути даних, с
     odom_timeout: 1.0
