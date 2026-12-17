@@ -11,7 +11,7 @@ from rclpy.time import Time
 from std_msgs.msg import String
 from tf2_ros import Buffer, TransformException, TransformListener
 
-from cw32_core.geometry import yaw_from_quaternion
+from cw32_core.geometry import compose, distance, transform_point, yaw_from_quaternion
 from cw32_core.grid import GridMap
 
 
@@ -26,23 +26,39 @@ def now_s(node) -> float:
 
 
 class PoseSource:
-    """Положення дрона в кадрі map: TF map->odom (Cartographer) + odom->base_link."""
+    """Положення дрона в кадрі map = найсвіжіша map->odom (Cartographer, раз на скан)
+    + найсвіжіша odom->base_link (Gazebo, 50 Гц). Так положення не старіє на час скану."""
 
-    def __init__(self, node, max_age: float = 0.5):
-        self.node, self.max_age = node, max_age
+    def __init__(self, node, max_age: float = 0.5, map_max_age: float = 1.0):
+        self.node, self.max_age, self.map_max_age = node, max_age, map_max_age
         self.buffer = Buffer()
         self.listener = TransformListener(self.buffer, node)
 
-    def get(self):
-        """(x, y, yaw) або None, якщо TF немає чи вона застаріла."""
+    def lookup(self, parent, child, max_age):
+        """(x, y, yaw) дочірнього кадру в батьківському або None (немає чи застаріла)."""
         try:
-            t = self.buffer.lookup_transform("map", "base_link", Time())
+            t = self.buffer.lookup_transform(parent, child, Time())
         except TransformException:
             return None
-        if now_s(self.node) - Time.from_msg(t.header.stamp).nanoseconds * 1e-9 > self.max_age:
+        if now_s(self.node) - Time.from_msg(t.header.stamp).nanoseconds * 1e-9 > max_age:
             return None
         q = t.transform.rotation
         return t.transform.translation.x, t.transform.translation.y, yaw_from_quaternion(q.x, q.y, q.z, q.w)
+
+    def map_from_odom(self):
+        return self.lookup("map", "odom", self.map_max_age)
+
+    def get(self):
+        """(x, y, yaw) у кадрі map або None."""
+        mo, ob = self.map_from_odom(), self.lookup("odom", "base_link", self.max_age)
+        return None if mo is None or ob is None else compose(mo, ob)
+
+
+def slam_drift(map_odom, odom_xy) -> float:
+    """Розбіжність SLAM і еталона: map і odom починаються в точці старту, тож в ідеалі збігаються."""
+    if map_odom is None or odom_xy is None:
+        return 0.0  # відсутність даних перевіряється окремо
+    return distance(transform_point(map_odom, odom_xy), odom_xy)
 
 
 def grid_from_msg(msg) -> GridMap:

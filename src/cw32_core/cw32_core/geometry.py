@@ -48,6 +48,24 @@ def world_to_body(vx: float, vy: float, yaw: float) -> Point:
     return c * vx + s * vy, -s * vx + c * vy
 
 
+def transform_point(pose, p) -> Point:
+    """Точку p з дочірнього кадру в батьківський; pose = (x, y, yaw) дочірнього в батьківському."""
+    c, s = math.cos(pose[2]), math.sin(pose[2])
+    return pose[0] + c * p[0] - s * p[1], pose[1] + s * p[0] + c * p[1]
+
+
+def inverse(pose):
+    """Обернене перетворення: поза батьківського кадру в дочірньому."""
+    c, s = math.cos(pose[2]), math.sin(pose[2])
+    return -c * pose[0] - s * pose[1], s * pose[0] - c * pose[1], -pose[2]
+
+
+def compose(a, b):
+    """Поза b (у кадрі A) через позу кадру A (у кадрі M) -> поза в кадрі M."""
+    x, y = transform_point(a, b[:2])
+    return x, y, a[2] + b[2]
+
+
 def point_segment_distance(p: Point, a: Point, b: Point) -> float:
     """Відстань від точки p до відрізка ab."""
     dx, dy = b[0] - a[0], b[1] - a[1]

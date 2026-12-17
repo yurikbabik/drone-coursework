@@ -90,6 +90,8 @@ def test_metrics_summary():
     m.on_scan([0.05, 0.9, float("inf")], 0.08, 10)
     m.on_scan([1.5], 0.08, 10)
     m.on_scan([], 0.08, 10)
+    m.on_drift(0.05)
+    m.on_drift(0.02)
     m.on_state(2.0, "TAKEOFF")
     stats = {"plan_time_ms": 10, "expanded_cells": 100, "planned_length_m": 5, "straight_moves": 50,
              "diagonal_moves": 0, "turns": 2}
@@ -104,6 +106,7 @@ def test_metrics_summary():
     assert s["plan_time_ms_total"] == 50 and s["plan_time_ms_max"] == 30
     assert s["planned_length_m"] == 10 and s["turns"] == 4 and s["mission_time_s"] == 10.5
     assert s["waypoint_errors_m"] == {"0": pytest.approx(0.1)} and s["success"]
+    assert s["max_slam_drift_m"] == 0.05
 
 
 def test_metrics_empty_mission():

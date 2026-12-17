@@ -2,6 +2,8 @@
 
 Кожні 0,1 с: обробник поточного стану перевіряє умови й повертає подію,
 автомат MissionFSM вирішує, куди перейти. mode="hover" — тестовий політ без маршруту.
+Цілі задано відносно старту, тому вони живуть у кадрі odom (еталон /odometry); у кадр map
+(карта, планування) їх переводимо поточною TF map->odom. Досягнення й похибку рахуємо за /odometry.
 """
 import math
 
@@ -10,7 +12,7 @@ from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from std_msgs.msg import String
 
-from cw32_core.geometry import distance, is_waypoint_reached, offsets_to_targets
+from cw32_core.geometry import distance, is_waypoint_reached, offsets_to_targets, transform_point
 from cw32_core.mission_fsm import AIRBORNE, MissionFSM, S
 from cw32_core.route import load_route
 from cw32_interfaces.srv import PlanPath
@@ -42,6 +44,7 @@ class MissionManager(Node):
         self.create_subscription(String, "/path_monitor/blocked", self.on_blocked, 10)
         self.targets, self.index, self.replans = None, 0, 0
         self.z = self.z_ground = self.speed = 0.0
+        self.odom_xy, self.path_end = None, None
         self.safety, self.blocked, self.was_armed = "", None, False
         self.plan_future, self.last_plan = None, -1e9
         self.t_state = self.t_segment = now_s(self)
@@ -51,6 +54,7 @@ class MissionManager(Node):
     # --- вхідні дані ---
     def on_odom(self, msg):
         self.z = msg.pose.pose.position.z
+        self.odom_xy = (msg.pose.pose.position.x, msg.pose.pose.position.y)
         self.speed = math.hypot(msg.twist.twist.linear.x, msg.twist.twist.linear.y)
 
     def on_safety(self, msg):
@@ -108,10 +112,9 @@ class MissionManager(Node):
         if new == S.TAKEOFF:
             self.t_takeoff = now
         if new == S.WAYPOINT_REACHED:
-            pose = self.pose.get() or (math.nan, math.nan)
-            target = self.targets[self.index]
-            self.event("waypoint", index=self.index, target=target, actual=pose[:2],
-                       error=distance(pose[:2], target))
+            target = self.targets[self.index]  # обидві точки в кадрі odom (формула 8)
+            self.event("waypoint", index=self.index, target=target, actual=self.odom_xy,
+                       error=distance(self.odom_xy, target))
         if new == S.HOLD_BLOCKED:
             self.replans += 1
             self.event("blocked", reason=self.blocked, waypoint=self.index, replans=self.replans)
@@ -121,15 +124,15 @@ class MissionManager(Node):
         if self.elapsed(now) > self.p.readiness_timeout:
             return "timeout"
         missing = [name for name, ok in (
-            ("TF map->base_link", pose), ("статус ArduPilot", self.ap.status),
+            ("TF map->base_link", pose), ("/odometry", self.odom_xy), ("статус ArduPilot", self.ap.status),
             ("монітор безпеки", self.safety and not self.safety.startswith("CRITICAL")),
             ("планувальник", self.p.mode == "hover" or self.plan_client.service_is_ready())) if not ok]
         if missing:
             self.get_logger().info("очікування: " + ", ".join(missing), throttle_duration_sec=5.0)
             return None
         if self.targets is None:
-            self.targets = offsets_to_targets(pose[:2], self.offsets)
-            self.event("route", start=pose[:2], targets=self.targets, mode=self.p.mode)
+            self.targets = offsets_to_targets(self.odom_xy, self.offsets)
+            self.event("route", start=self.odom_xy, targets=self.targets, frame="odom", mode=self.p.mode)
         if self.ap.ok.get("prearm"):
             return "ready"
         self.ap.call("prearm")
@@ -168,10 +171,11 @@ class MissionManager(Node):
         if self.plan_future is None:
             if self.elapsed(now) > self.p.replan_timeout:
                 return "timeout"  # шлях не знайдено за відведений час
-            if pose and now - self.last_plan >= 1.0 and self.plan_client.service_is_ready():
+            map_odom = self.pose.map_from_odom()
+            if pose and map_odom and now - self.last_plan >= 1.0 and self.plan_client.service_is_ready():
                 req = PlanPath.Request()
                 req.start.x, req.start.y = pose[:2]
-                req.goal.x, req.goal.y = self.targets[self.index]
+                req.goal.x, req.goal.y = transform_point(map_odom, self.targets[self.index])
                 self.plan_future, self.last_plan = self.plan_client.call_async(req), now
             return None
         if not self.plan_future.done():
@@ -185,12 +189,15 @@ class MissionManager(Node):
             self.get_logger().warn(f"шлях до P{self.index + 1} не знайдено: {r.reason}")
             return None
         self.blocked = None
+        self.path_end = (r.path.poses[-1].pose.position.x, r.path.poses[-1].pose.position.y)
         self.path_pub.publish(r.path)
         return "path_found"
 
     def on_following(self, now, pose):
-        if pose and is_waypoint_reached(pose[:2], self.targets[self.index], self.p.waypoint_tolerance):
+        if is_waypoint_reached(self.odom_xy, self.targets[self.index], self.p.waypoint_tolerance):
             return "reached"
+        if pose and distance(pose[:2], self.path_end) < 0.05 and self.speed < self.p.stop_speed:
+            self.blocked = "кінець шляху, але ціль не досягнута за /odometry (зсув карти)"
         if self.blocked:
             self.get_logger().warn(self.blocked)
             return "blocked"

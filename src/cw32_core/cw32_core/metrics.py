@@ -8,6 +8,7 @@ class MissionMetrics:
         self.travelled = 0.0          # фактично пройдена відстань за одометрією
         self.last_pos = None
         self.min_range = None         # найменше коректне значення LiDAR у польоті
+        self.max_drift = 0.0          # найбільша розбіжність SLAM і /odometry у польоті
         self.plans = []               # статистика кожного планування
         self.initial = {}             # перший шлях до кожної точки (початковий маршрут)
         self.replans = 0
@@ -19,6 +20,9 @@ class MissionMetrics:
         if airborne and self.last_pos is not None:
             self.travelled += distance(self.last_pos, pos)
         self.last_pos = pos
+
+    def on_drift(self, d: float):
+        self.max_drift = max(self.max_drift, d)
 
     def on_scan(self, ranges, range_min, range_max):
         valid = [r for r in ranges if range_min < r < range_max]
@@ -61,6 +65,7 @@ class MissionMetrics:
             "turns": total("turns"),
             "mission_time_s": None if self.t_start is None or self.t_end is None else self.t_end - self.t_start,
             "min_distance_m": self.min_range,
+            "max_slam_drift_m": self.max_drift,
             "waypoint_errors_m": {str(k): v for k, v in sorted(self.errors.items())},
             "max_waypoint_error_m": max(errors, default=None),
             "result": self.result,

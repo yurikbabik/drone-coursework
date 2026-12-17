@@ -15,7 +15,7 @@ from std_msgs.msg import String
 
 from cw32_core.metrics import MissionMetrics
 from cw32_core.mission_fsm import AIRBORNE, S
-from cw32_mission.common import declare, now_s, run
+from cw32_mission.common import PoseSource, declare, now_s, run, slam_drift
 
 
 class MissionLogger(Node):
@@ -29,6 +29,7 @@ class MissionLogger(Node):
         self.metrics = MissionMetrics(self.p.study_parameter, self.p.study_value)
         self.obstacles = []
         self.airborne = False
+        self.pose = PoseSource(self)
         self.last_row = -1e9
         self.files = [open(os.path.join(self.dir, n), "w", newline="", encoding="utf-8")
                       for n in ("events.csv", "trajectory.csv")]
@@ -59,6 +60,8 @@ class MissionLogger(Node):
     def on_odom(self, msg):
         p, v = msg.pose.pose.position, msg.twist.twist.linear
         self.metrics.on_odometry((p.x, p.y), self.airborne)
+        if self.airborne:
+            self.metrics.on_drift(slam_drift(self.pose.map_from_odom(), (p.x, p.y)))
         t = now_s(self)
         if t - self.last_row >= self.p.trajectory_period:
             self.last_row = t

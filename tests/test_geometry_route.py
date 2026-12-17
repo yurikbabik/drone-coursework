@@ -65,3 +65,12 @@ def test_real_route_file_is_valid():
 def test_parse_route_errors(data):
     with pytest.raises(ValueError):
         parse_route(data)
+
+
+def test_frame_transforms():
+    pose = (1.0, 2.0, math.pi / 2)                       # кадр повернутий на 90° і зсунутий
+    assert g.transform_point(pose, (1.0, 0.0)) == pytest.approx((1.0, 3.0))
+    back = g.transform_point(g.inverse(pose), (1.0, 3.0))
+    assert back == pytest.approx((1.0, 0.0))             # inverse справді обертає
+    assert g.compose(pose, (1.0, 0.0, 0.5)) == pytest.approx((1.0, 3.0, math.pi / 2 + 0.5))
+    assert g.compose(pose, g.inverse(pose)) == pytest.approx((0.0, 0.0, 0.0))

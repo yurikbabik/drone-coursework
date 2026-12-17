@@ -60,6 +60,7 @@ monitor:
     odom_timeout: 1.0
     map_timeout: 10.0           # Cartographer оновлює /map раз на 1 с реального часу (~3 с сим.)
     status_timeout: 2.0
+    max_slam_drift: 0.3         # розбіжність SLAM і /odometry, м: більше — аварійне завершення (½ відступу)
 
 mission_logger:                 # log_dir, run_id, scenario, study_* — з launch
   ros__parameters:
@@ -67,7 +68,8 @@ mission_logger:                 # log_dir, run_id, scenario, study_* — з laun
 
 obstacle_spawner:
   ros__parameters:
-    scenario: none              # none | static | dynamic (див. config/scenarios)
+    static: false               # статична перешкода до зльоту (config/scenarios)
+    dynamic: false              # динамічна на решті шляху під час польоту
     size: 0.5
     height: 2.5
     world: maze
