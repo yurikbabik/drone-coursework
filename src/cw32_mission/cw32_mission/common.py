@@ -93,9 +93,10 @@ def make_twist(node, frame: str, vx=0.0, vy=0.0, vz=0.0) -> TwistStamped:
     return msg
 
 
-def publish_event(pub, node, kind: str, **data):
+def publish_event(pub, node, event_type: str, **data):
     """Подія місії як JSON-рядок у /mission/events (її пише журнал)."""
-    pub.publish(String(data=json.dumps({"t": round(now_s(node), 3), "type": kind, **data}, ensure_ascii=False)))
+    msg = {"t": round(now_s(node), 3), "type": event_type, **data}
+    pub.publish(String(data=json.dumps(msg, ensure_ascii=False)))
 
 
 def run(node_class):
