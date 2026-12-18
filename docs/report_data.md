@@ -111,6 +111,7 @@
 | | `max_slam_drift` (63), `block_tolerance` (64) | 0,3 м; 0,1 м |
 | mission_logger | `trajectory_period` (68) | 0,2 с |
 | obstacle_spawner | `size` (74), `height` (75) | 0,5 м; 2,5 м |
+| planner (бібліотека) | `escape_radius` — пошук вільної клітини, якщо старт у зоні відступу (`src/cw32_core/cw32_core/pipeline.py`, `PlanningConfig`) | 1,0 м |
 
 Сценарії (`config/scenarios/`): Т3 — статична перешкода в (−3,2; 5,7); Т4 — та сама статична
 + динамічна, seed 32, `dynamic_delay` 5,0 с безперервного руху.
@@ -137,6 +138,7 @@
 ## 5. Швидкодія симуляції
 
 Джерело: `docs/performance.md` (заміри 2026-12-17, ВМ VirtualBox 4 vCPU, 6,0 ГіБ, без GPU).
+Програмне середовище (`README.md`, розд. «Вимоги»): Ubuntu 22.04, ROS 2 Humble, ArduPilot з `ardupilot_gz`.
 
 | Варіант | Вікна | RTF | ArduPilot |
 |---|---|---|---|
