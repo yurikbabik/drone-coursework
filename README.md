@@ -39,6 +39,8 @@ scripts/stop_sim.sh            # після посадки
 ```
 
 Один політ із вікнами триває близько 10 хв реального часу (RTF ≈ 0,2).
+Камера Gazebo стежить за дроном згори з висоти ~6,5 м над ним (`scripts/follow_camera.sh`,
+запускається з обох команд; висота — `HEIGHT=7 scripts/follow_camera.sh`).
 
 Аргументи: `fast:=false` — з вікнами Gazebo і RViz; `sim:=false` — лише наші вузли
 (симуляція вже працює: `scripts/run_sim_mapping.sh --background`).

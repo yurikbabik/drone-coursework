@@ -1,0 +1,7 @@
+t,type,data
+2.1,route,"{""t"": 2.1, ""type"": ""route"", ""start"": [3.046175461499628e-10, 4.0850812951668076e-20], ""targets"": [], ""frame"": ""odom"", ""mode"": ""hover""}"
+12.3,state,"{""t"": 12.3, ""type"": ""state"", ""state"": ""ARMING"", ""prev"": ""CHECK_READINESS"", ""trigger"": ""ready"", ""waypoint"": 0}"
+14.3,state,"{""t"": 14.3, ""type"": ""state"", ""state"": ""TAKEOFF"", ""prev"": ""ARMING"", ""trigger"": ""armed"", ""waypoint"": 0}"
+19.3,state,"{""t"": 19.3, ""type"": ""state"", ""state"": ""HOVERING"", ""prev"": ""TAKEOFF"", ""trigger"": ""hover_test"", ""waypoint"": 0}"
+29.3,state,"{""t"": 29.3, ""type"": ""state"", ""state"": ""LANDING"", ""prev"": ""HOVERING"", ""trigger"": ""done"", ""waypoint"": 0}"
+34.9,state,"{""t"": 34.9, ""type"": ""state"", ""state"": ""COMPLETED"", ""prev"": ""LANDING"", ""trigger"": ""landed"", ""waypoint"": 0}"

@@ -1,0 +1,26 @@
+# scripts/check_topics.sh, 2026-12-18 10:37:29, run_id T1_hover_20261218_103700, mode:=hover video:=true
+=== Симуляція ===
+Real-time factor (RTF)         0.18                                         OK
+
+=== Теми (частота) ===
+/scan                          10.0 sim-Гц (1.80 реальн.), мін. 8 OK
+/odometry                      46.1 sim-Гц (8.29 реальн.), мін. 20 OK
+/imu                           980.9 sim-Гц (176.56 реальн.), мін. 50 OK
+/tf                            87.1 sim-Гц (15.67 реальн.), мін. 20 OK
+/map                           1.00 Гц, мін. 0.5                       OK
+/ap/v1/pose/filtered           31.6 sim-Гц (5.68 реальн.), мін. 5 OK
+
+=== Вміст ===
+/scan frame_id                 base_scan                                    OK
+/odometry frame -> child       odom base_link                               OK
+/map info                      200x170 клітин, 0.050 м/клітину OK
+Теми /ap/v1/*              18 шт.                                     OK
+
+=== TF ===
+TF map -> odom                 [-0.000, -0.000, -0.195]                     OK
+TF odom -> base_link           [0.000, 0.000, 0.195]                        OK
+TF base_link -> base_scan      [0.000, 0.000, 0.075]                        OK
+TF map -> base_link            [-0.000, -0.000, 0.000]                      OK
+
+РЕЗУЛЬТАТ: усе OK
+exit code: 0

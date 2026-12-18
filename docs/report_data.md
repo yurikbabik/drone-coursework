@@ -349,3 +349,41 @@ T2b_try1 — 112,0 с, 54,56 м; T5_tol020 — 107,7 с, 54,19 м; video_flight1
 | 17 | heapq — Heap queue algorithm. Python documentation | https://docs.python.org/3/library/heapq.html | відкрито |
 | 18 | pytest documentation | https://docs.pytest.org/en/stable/ | відкрито |
 | 19 | Coverage.py documentation | https://coverage.readthedocs.io/ | відкрито |
+
+---
+
+## 15. Т1: базовий запуск (пробний запуск перед відео)
+
+Джерело: `docs/results/T1/` (`check_topics.txt`, `services_tf.txt`, `summary.json`, `events.csv`, `README.md`).
+Запуск 2026-12-18, `mode:=hover video:=true`, run_id `T1_hover_20261218_103700`.
+
+`scripts/check_topics.sh` (дрон на землі): РЕЗУЛЬТАТ «усе OK», код виходу 0.
+
+| Перевірка | Значення | Мінімум | Результат |
+|---|---|---|---|
+| RTF | 0,18 | > 0 | OK |
+| `/scan` | 10,0 sim-Гц (1,80 реальн.) | 8 | OK |
+| `/odometry` | 46,1 sim-Гц (8,29 реальн.) | 20 | OK |
+| `/imu` | 980,9 sim-Гц (176,56 реальн.) | 50 | OK |
+| `/tf` | 87,1 sim-Гц (15,67 реальн.) | 20 | OK |
+| `/map` | 1,00 Гц (реальний час) | 0,5 | OK |
+| `/ap/v1/pose/filtered` | 31,6 sim-Гц (5,68 реальн.) | 5 | OK |
+| `/scan` frame_id | base_scan | — | OK |
+| `/odometry` frame → child | odom → base_link | — | OK |
+| `/map` | 200 × 170 клітин, 0,050 м/клітину | — | OK |
+| Теми `/ap/v1/*` | 18 шт. | > 0 | OK |
+| TF map→odom, odom→base_link, base_link→base_scan, map→base_link | є | — | OK |
+
+Сервіси ArduPilot (`services_tf.txt`, 6 шт.): `/ap/v1/arm_motors` (ArmMotors),
+`/ap/v1/experimental/takeoff` (Takeoff), `/ap/v1/mode_switch` (ModeSwitch), `/ap/v1/prearm_check`
+(std_srvs/Trigger), `/ap/v1/get_parameters`, `/ap/v1/set_parameters`.
+
+TF під час зависання (`services_tf.txt`): дерево map → odom → base_link → {base_scan, imu_link, rotor_0…3};
+частоти за часом симуляції: map→odom 11,4 Гц, odom→base_link 51,4 Гц, від base_link 22,0 Гц.
+Зсув base_link → base_scan 0,075 м по z. odom→base_link z = 1,690 м (висота польоту),
+map→odom z = −1,692 м, тому map→base_link z ≈ 0: Cartographer 2D будує карту в площині й не
+передає висоту в кадр map. Горизонтальний зсув map→base_link 0,001 / 0,003 м.
+
+Політ hover (`summary.json`, `events.csv`, модельний час): ARMING 12,3 с → TAKEOFF 14,3 → HOVERING 19,3 →
+LANDING 29,3 → COMPLETED 34,9; `mission_time_s` 20,6; пройдено 0,043 м; мін. відстань LiDAR 0,893 м;
+макс. розбіжність SLAM 0,011 м; `result` COMPLETED.

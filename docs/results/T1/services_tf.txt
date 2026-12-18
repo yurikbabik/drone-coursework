@@ -1,0 +1,53 @@
+# Сервіси ArduPilot і TF, 2026-12-18 10:39:11, run_id T1_hover_20261218_103700
+## Стан місії на момент перевірки
+TAKEOFF --hover_test--> HOVERING
+
+## ros2 service list -t | grep /ap/
+/ap/v1/arm_motors [ardupilot_msgs/srv/ArmMotors]
+/ap/v1/experimental/takeoff [ardupilot_msgs/srv/Takeoff]
+/ap/v1/get_parameters [rcl_interfaces/srv/GetParameters]
+/ap/v1/mode_switch [ardupilot_msgs/srv/ModeSwitch]
+/ap/v1/prearm_check [std_srvs/srv/Trigger]
+/ap/v1/set_parameters [rcl_interfaces/srv/SetParameters]
+
+## ros2 node list
+/ap_v1
+/cartographer_node
+/cartographer_occupancy_grid_node
+/flight_interface
+/mission_logger
+/mission_manager
+/monitor
+/obstacle_spawner
+/path_follower
+/planner
+/relay
+/robot_state_publisher
+/ros_gz_bridge
+/rviz2
+/transform_listener_impl_580b2d0dce50
+/transform_listener_impl_5860ddc6e7f0
+
+## TF під час польоту (tf2_echo, перший результат)
+--- map odom
+- Translation: [0.000, 0.005, -1.692]
+- Rotation: in Quaternion (xyzw) [0.002, -0.000, 0.000, 1.000]
+--- odom base_link
+- Translation: [0.001, 0.002, 1.690]
+- Rotation: in Quaternion (xyzw) [0.002, -0.000, 0.000, 1.000]
+--- map base_link
+- Translation: [0.001, 0.003, -0.000]
+- Rotation: in Quaternion (xyzw) [0.000, -0.000, 0.000, 1.000]
+--- base_link base_scan
+- Translation: [0.000, 0.000, 0.075]
+- Rotation: in Quaternion (xyzw) [0.000, 0.000, -0.000, 1.000]
+
+## Дерево кадрів (tf2_tools view_frames, текст)
+map -> odom  (11.4 Гц за часом симуляції)
+odom -> base_link  (51.4 Гц за часом симуляції)
+base_link -> imu_link  (22.0 Гц за часом симуляції)
+base_link -> base_scan  (22.0 Гц за часом симуляції)
+base_link -> rotor_0  (22.0 Гц за часом симуляції)
+base_link -> rotor_1  (22.0 Гц за часом симуляції)
+base_link -> rotor_2  (22.0 Гц за часом симуляції)
+base_link -> rotor_3  (22.0 Гц за часом симуляції)
