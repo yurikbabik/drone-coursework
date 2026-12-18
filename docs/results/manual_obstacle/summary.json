@@ -1,0 +1,29 @@
+{
+  "scenario": "T2_route",
+  "study_parameter": "waypoint_tolerance",
+  "study_value": "0.20",
+  "planned_length_m": 49.01702653161457,
+  "travelled_m": 55.44145991620227,
+  "plan_time_ms_total": 14137.545950001368,
+  "plan_time_ms_max": 3336.4788819999376,
+  "expanded_cells": 109887,
+  "expanded_cells_all_plans": 389088,
+  "replans": 6,
+  "straight_moves": 1150,
+  "diagonal_moves": 0,
+  "turns": 25,
+  "mission_time_s": 111.4,
+  "min_distance_m": 0.5347419381141663,
+  "max_slam_drift_m": 0.26179495573567396,
+  "waypoint_errors_m": {
+    "0": 0.18497771003576927,
+    "1": 0.19154707581704142,
+    "2": 0.1959411181621471,
+    "3": 0.19006068858813502,
+    "4": 0.16278875913509064
+  },
+  "max_waypoint_error_m": 0.1959411181621471,
+  "result": "COMPLETED",
+  "success": true,
+  "obstacles": []
+}

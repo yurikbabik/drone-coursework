@@ -79,7 +79,7 @@ class AStarPlanner(PathPlanner):
 
 
 PLANNERS = {
-    "astar": AStarPlanner,  # варіант A (32): параметри з config/planner.yaml
+    "astar": AStarPlanner,  # варіант A (32): параметри з config/mission.yaml
     # Інші варіанти методички мають фіксовані параметри, тому параметри з YAML ігнорують.
     "weighted_astar": lambda **_: AStarPlanner(8, "diagonal", 1.5),
     "dijkstra": lambda **_: AStarPlanner(8, "zero", 0.0),
