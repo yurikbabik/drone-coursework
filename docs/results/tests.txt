@@ -1,0 +1,92 @@
+# scripts/run_tests.sh, 2026-12-18 04:54, коміт a8c832f
+...................................................................      [100%]
+
+---------- coverage: platform linux, python 3.10.12-final-0 ----------
+Name                                     Stmts   Miss Branch BrPart  Cover   Missing
+------------------------------------------------------------------------------------
+src/cw32_core/cw32_core/__init__.py          0      0      0      0   100%
+src/cw32_core/cw32_core/follower.py         38      0     18      0   100%
+src/cw32_core/cw32_core/geometry.py         52      0     18      0   100%
+src/cw32_core/cw32_core/grid.py             47      0     16      0   100%
+src/cw32_core/cw32_core/metrics.py          42      0     20      0   100%
+src/cw32_core/cw32_core/mission_fsm.py      35      0     10      0   100%
+src/cw32_core/cw32_core/obstacles.py        78      2     48      3    96%   53, 109->104, 111
+src/cw32_core/cw32_core/pipeline.py         60      0     28      0   100%
+src/cw32_core/cw32_core/planners.py         63      0     34      0   100%
+src/cw32_core/cw32_core/route.py            19      0      8      0   100%
+src/cw32_core/cw32_core/smoothing.py        25      0     14      0   100%
+------------------------------------------------------------------------------------
+TOTAL                                      459      2    214      3    99%
+
+67 passed in 0.52s
+
+# Перелік тестів: python3 -m pytest tests --collect-only -q
+tests/test_follower_fsm_metrics.py::test_tracker_speed_limits_and_slowdown
+tests/test_follower_fsm_metrics.py::test_tracker_switches_vertices_and_slows_at_corner
+tests/test_follower_fsm_metrics.py::test_tracker_invalid[points0-cfg0]
+tests/test_follower_fsm_metrics.py::test_tracker_invalid[points1-cfg1]
+tests/test_follower_fsm_metrics.py::test_tracker_invalid[points2-cfg2]
+tests/test_follower_fsm_metrics.py::test_scan_points_and_obstacle_ahead
+tests/test_follower_fsm_metrics.py::test_fsm_full_mission_path
+tests/test_follower_fsm_metrics.py::test_fsm_hover_test_and_ignored_events
+tests/test_follower_fsm_metrics.py::test_fsm_failures[events0-FAILED_ON_GROUND]
+tests/test_follower_fsm_metrics.py::test_fsm_failures[events1-FAILED_ON_GROUND]
+tests/test_follower_fsm_metrics.py::test_fsm_failures[events2-FAILED_ON_GROUND]
+tests/test_follower_fsm_metrics.py::test_fsm_failures[events3-ABORTED]
+tests/test_follower_fsm_metrics.py::test_fsm_failures[events4-ABORTED]
+tests/test_follower_fsm_metrics.py::test_fsm_failures[events5-ABORTED]
+tests/test_follower_fsm_metrics.py::test_fsm_failures[events6-EMERGENCY_LANDING]
+tests/test_follower_fsm_metrics.py::test_fsm_failures[events7-ABORTED]
+tests/test_follower_fsm_metrics.py::test_metrics_summary
+tests/test_follower_fsm_metrics.py::test_metrics_empty_mission
+tests/test_geometry_route.py::test_offsets_to_targets_formula_3_4
+tests/test_geometry_route.py::test_waypoint_reached_inside_on_border_and_outside
+tests/test_geometry_route.py::test_waypoint_reached_rejects_bad_tolerance[0.0]
+tests/test_geometry_route.py::test_waypoint_reached_rejects_bad_tolerance[-0.1]
+tests/test_geometry_route.py::test_path_length_and_turns
+tests/test_geometry_route.py::test_yaw_and_world_to_body
+tests/test_geometry_route.py::test_point_segment_distance_and_point_at_distance
+tests/test_geometry_route.py::test_parse_route_ok
+tests/test_geometry_route.py::test_real_route_file_is_valid
+tests/test_geometry_route.py::test_parse_route_errors[None]
+tests/test_geometry_route.py::test_parse_route_errors[data1]
+tests/test_geometry_route.py::test_parse_route_errors[data2]
+tests/test_geometry_route.py::test_parse_route_errors[data3]
+tests/test_geometry_route.py::test_parse_route_errors[data4]
+tests/test_geometry_route.py::test_parse_route_errors[data5]
+tests/test_geometry_route.py::test_frame_transforms
+tests/test_geometry_route.py::test_remaining_path_drops_passed_part
+tests/test_grid_planners.py::test_world_cell_conversion_formulas_5_6
+tests/test_grid_planners.py::test_padded_keeps_old_cells_and_adds_unknown
+tests/test_grid_planners.py::test_inflate_disk_and_zero_radius
+tests/test_grid_planners.py::test_cost_grid_margin_unknown_and_errors
+tests/test_grid_planners.py::test_astar_variant_a_finds_shortest_4_connected_path
+tests/test_grid_planners.py::test_astar_matches_bfs_on_random_maps
+tests/test_grid_planners.py::test_astar_start_equals_goal_and_failures
+tests/test_grid_planners.py::test_unknown_cells_are_avoided_when_cheaper_way_exists
+tests/test_grid_planners.py::test_diagonal_corner_cutting_is_forbidden
+tests/test_grid_planners.py::test_registry_and_variants
+tests/test_grid_planners.py::test_astar_invalid_params[kw0]
+tests/test_grid_planners.py::test_astar_invalid_params[kw1]
+tests/test_grid_planners.py::test_astar_invalid_params[kw2]
+tests/test_obstacles.py::test_box_signed_distance
+tests/test_obstacles.py::test_load_walls_with_rotations
+tests/test_obstacles.py::test_rasterize_marks_walls
+tests/test_obstacles.py::test_check_obstacle_rejects[xy0-\u043d\u0430 \u0441\u0442\u0456\u043d\u0456]
+tests/test_obstacles.py::test_check_obstacle_rejects[xy1-\u043d\u0430 \u0434\u0440\u043e\u043d\u0456]
+tests/test_obstacles.py::test_check_obstacle_rejects[xy2-\u0443 \u0446\u0456\u043b\u044c\u043e\u0432\u0456\u0439 \u0442\u043e\u0447\u0446\u0456]
+tests/test_obstacles.py::test_check_obstacle_rejects[xy3-\u043d\u0435\u043c\u0430\u0454 \u043e\u0431\u0445\u043e\u0434\u0443 \u0437 \u0431\u0435\u0437\u043f\u0435\u0447\u043d\u0438\u043c \u0432\u0456\u0434\u0441\u0442\u0443\u043f\u043e\u043c]
+tests/test_obstacles.py::test_check_obstacle_accepts_and_dynamic_choice_is_reproducible
+tests/test_obstacles.py::test_real_maze_has_14_walls
+tests/test_pipeline_smoothing.py::test_line_of_sight
+tests/test_pipeline_smoothing.py::test_smoothing_modes
+tests/test_pipeline_smoothing.py::test_count_moves
+tests/test_pipeline_smoothing.py::test_plan_path_ok_with_stats
+tests/test_pipeline_smoothing.py::test_plan_path_goal_outside_known_map_goes_through_unknown
+tests/test_pipeline_smoothing.py::test_plan_path_start_inside_margin_escapes
+tests/test_pipeline_smoothing.py::test_plan_path_failures
+tests/test_pipeline_smoothing.py::test_path_blocked_by_new_wall
+tests/test_pipeline_smoothing.py::test_fresh_plan_is_never_blocked_on_the_same_map
+tests/test_pipeline_smoothing.py::test_block_tolerance_hysteresis
+
+67 tests collected in 0.03s
