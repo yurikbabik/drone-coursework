@@ -1,0 +1,15 @@
+{
+  "messages": 1789,
+  "frame": "map",
+  "max_horizontal_cmd_m_s": 0.8,
+  "at_stamp_s": 79.5,
+  "vx_vy": [
+    -0.048269,
+    0.798542
+  ],
+  "max_3d_cmd_m_s": 0.8,
+  "max_abs_vz_m_s": 0.0,
+  "above_limit": 0,
+  "limit_m_s": 0.8,
+  "first_stamp_s": 19.5
+}
