@@ -221,8 +221,8 @@ T4_dynamic), `waypoint_tolerance` (**0,20**; експерименти 0,10 / 0,4
 | FR-5, FR-6 | A* 4 сусіди, манхеттенська, w = 1; сервіс планування | planners.py, pipeline.py, planner | тести (звірка з BFS) |
 | FR-7 | v = clamp(k_p·d, 0,1, 0,8), гальмування на поворотах | follower.py, path_follower | тести |
 | FR-8 | e ≤ `waypoint_tolerance` | geometry.py, mission_manager | тести |
-| FR-9 | перекриття шляху на новій карті → `HOLD_BLOCKED` → план від поточного положення | pipeline.py, monitor | тести; Т3/Т4 — ще не запускалися |
-| FR-10 | точки LiDAR у коридорі 0,4 м попереду → стоп і перебудова | follower.py, monitor | тести; Т4 — ще не запускався |
+| FR-9 | перекриття шляху на новій карті → `HOLD_BLOCKED` → план від поточного положення | pipeline.py, monitor | тести; Т3, Т4 (`docs/results/T3`, `T4`) |
+| FR-10 | точки LiDAR у коридорі 0,4 м попереду → стоп і перебудова | follower.py, monitor | тести; Т4 (`docs/results/T4`) |
 | FR-11 | `no_more` → `LANDING` | mission_fsm.py | тести; hover |
 | FR-12 | `EMERGENCY_LANDING` / `FAILED_ON_GROUND` (розд. 8) | mission_fsm.py, mission_manager | тести автомата |
 | FR-13 | mission_logger | metrics.py | тести; журнал польоту hover |
@@ -275,4 +275,4 @@ docs/                          # проєкт, схеми, зміни маршр
 - **Кадр map = світ Gazebo.** obstacle_spawner перевіряє місце за стінами з `maze.sdf` у
   координатах світу, а положення дрона бере з кадру `map`. Це правильно, бо дрон стартує в
   (0; 0) світу з курсом 0, а Cartographer починає `map` з положення старту.
-- **Не перевірено в симуляції:** повний маршрут, Т3, Т4 (лише модульні тести й політ hover).
+- **Перевірено в симуляції (2026-12-18):** Т2, Т3, Т4, Т5 — `docs/results/`, перевірка за журналами — `docs/results/audit.md`.
