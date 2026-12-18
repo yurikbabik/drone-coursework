@@ -9,6 +9,7 @@ Gazebo-сервер запускається тут же зі згенерова
     ros2 launch launch/sim_mapping.launch.py                 # GUI Gazebo і RViz, без прискорень
     ros2 launch launch/sim_mapping.launch.py fast:=true      # найшвидший стабільний (FAST_PRESET)
     ros2 launch launch/sim_mapping.launch.py gui:=false slam_rviz:=false  # без вікон
+    ros2 launch launch/sim_mapping.launch.py video:=true     # для відео: Gazebo і RViz поруч, 1280x800
     # Експериментальні (стабільність НЕ підтверджено, у fast не входять):
     ros2 launch launch/sim_mapping.launch.py physics_step:=0.00125 gz_cpus:=2,3 ap_cpus:=3
 """
@@ -65,11 +66,38 @@ def make_world(physics_step: str) -> Path:
     return out
 
 
+def is_true(context: LaunchContext, name: str) -> bool:
+    return LaunchConfiguration(name).perform(context).lower() in ("1", "true", "yes")
+
+
+def video_actions() -> list:
+    """Режим відео: власне вікно Gazebo (video_gui.config), RViz з video.rviz, вікна поруч."""
+    pkg_ros_gz_sim = Path(get_package_share_directory("ros_gz_sim"))
+    gui_config = PROJECT_ROOT / "config" / "gazebo" / "video_gui.config"
+    return [
+        SetLaunchConfiguration("slam_rviz", "true"),
+        SetLaunchConfiguration("slam_rviz_config", str(PROJECT_ROOT / "config" / "rviz" / "video.rviz")),
+        IncludeLaunchDescription(
+            PythonLaunchDescriptionSource(str(pkg_ros_gz_sim / "launch" / "gz_sim.launch.py")),
+            launch_arguments={"gz_args": f"-v3 -g --gui-config {gui_config}"}.items(),
+        ),
+        ExecuteProcess(cmd=["python3", str(PROJECT_ROOT / "scripts" / "arrange_windows.py")],
+                       name="arrange_windows", output="screen"),
+    ]
+
+
 def setup(context: LaunchContext):
-    fast = LaunchConfiguration("fast").perform(context).lower() in ("1", "true", "yes")
+    fast = is_true(context, "fast")
+    video = is_true(context, "video")
     cfg = {k: LaunchConfiguration(k).perform(context) for k in TUNABLE}
-    actions = []
-    if fast:
+    # iris_gui — чи запускати GUI Gazebo з iris_maze: як gui, але не в fast і не в video.
+    iris_gui = "false" if (fast or video) else LaunchConfiguration("gui").perform(context)
+    actions = [SetLaunchConfiguration("iris_gui", iris_gui)]
+    if video:
+        fast = False  # відео потребує вікон; решта як у fast: крок 1 мс, без прив'язки
+        cfg = {k: FAST_PRESET[k] for k in TUNABLE}
+        actions += video_actions()
+    elif fast:
         cfg = {k: FAST_PRESET[k] for k in TUNABLE}
         # gui і slam_rviz читаються наступними include, тож задаємо їх тут, до них.
         actions += [SetLaunchConfiguration(k, FAST_PRESET[k]) for k in ("gui", "slam_rviz")]
@@ -77,7 +105,7 @@ def setup(context: LaunchContext):
     pkg_ros_gz_sim = Path(get_package_share_directory("ros_gz_sim"))
 
     actions += [
-        LogInfo(msg=f"[sim_mapping] fast={fast}, physics_step={cfg['physics_step']} с, "
+        LogInfo(msg=f"[sim_mapping] fast={fast}, video={video}, physics_step={cfg['physics_step']} с, "
                     f"gz_cpus='{cfg['gz_cpus']}', ap_cpus='{cfg['ap_cpus']}', world={world}"),
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(str(pkg_ros_gz_sim / "launch" / "gz_sim.launch.py")),
@@ -108,6 +136,12 @@ def generate_launch_description() -> LaunchDescription:
                               description="Найшвидший стабільний режим: без вікон, крок 1 мс, без "
                                           "прив'язки (перекриває gui, slam_rviz, physics_step, "
                                           "gz_cpus, ap_cpus)."),
+        DeclareLaunchArgument("video", default_value="false",
+                              description="Для запису відео: Gazebo і RViz поруч на екрані 1280x800 "
+                                          "(перекриває fast)."),
+        DeclareLaunchArgument("slam_rviz_config",
+                              default_value=str(PROJECT_ROOT / "config" / "rviz" / "mapping.rviz"),
+                              description="Файл конфігурації RViz."),
         DeclareLaunchArgument("physics_step", default_value=DEFAULT_STEP,
                               description="Крок фізики Gazebo, с (0.0005..0.00138)."),
         DeclareLaunchArgument("gz_cpus", default_value="",
@@ -127,7 +161,7 @@ def generate_launch_description() -> LaunchDescription:
             "lidar_dim": "2",
             "rviz": "false",
             "use_gz_sim_server": "false",
-            "use_gz_sim_gui": LaunchConfiguration("gui"),
+            "use_gz_sim_gui": LaunchConfiguration("iris_gui"),
         }.items(),
     )
 
@@ -136,6 +170,7 @@ def generate_launch_description() -> LaunchDescription:
         launch_arguments={
             "use_sim_time": "true",
             "rviz": LaunchConfiguration("slam_rviz"),
+            "rviz_config": LaunchConfiguration("slam_rviz_config"),
         }.items(),
     )
 

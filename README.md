@@ -30,6 +30,16 @@ scripts/run_mission.sh --background waypoint_tolerance:=0.40 run_id:=tol_040   #
 scripts/stop_sim.sh                                                # зупинка всього
 ```
 
+Для запису відео (вікна Gazebo і RViz поруч на екрані 1280×800: дрон, перешкоди, карта, шлях):
+
+```bash
+scripts/video_flight1.sh       # політ 1: маршрут без перешкод
+scripts/video_flight2.sh       # політ 2: статична і динамічна перешкоди
+scripts/stop_sim.sh            # після посадки
+```
+
+Один політ із вікнами триває близько 10 хв реального часу (RTF ≈ 0,2).
+
 Аргументи: `fast:=false` — з вікнами Gazebo і RViz; `sim:=false` — лише наші вузли
 (симуляція вже працює: `scripts/run_sim_mapping.sh --background`).
 Журнал запуску — `log/mission_<час>.log`, результати — `log/runs/<run_id>/summary.json`.

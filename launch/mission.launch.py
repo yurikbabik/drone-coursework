@@ -4,6 +4,7 @@
     ros2 launch launch/mission.launch.py scenario:=T3_static         # маршрут зі статичною перешкодою
     ros2 launch launch/mission.launch.py waypoint_tolerance:=0.40    # експеримент Т5
     ros2 launch launch/mission.launch.py sim:=false                  # симуляція вже працює окремо
+    ros2 launch launch/mission.launch.py video:=true                 # вікна Gazebo і RViz поруч для відео
 """
 from pathlib import Path
 
@@ -35,10 +36,10 @@ def nodes(context):
 
 def generate_launch_description():
     args = {"mode": "mission", "scenario": "T2_route", "route": "config/routes/R04_v32.yaml",
-            "waypoint_tolerance": "0.20", "run_id": "", "sim": "true", "fast": "true"}
+            "waypoint_tolerance": "0.20", "run_id": "", "sim": "true", "fast": "true", "video": "false"}
     sim = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(str(ROOT / "launch" / "sim_mapping.launch.py")),
-        launch_arguments={"fast": LaunchConfiguration("fast")}.items(),
+        launch_arguments={"fast": LaunchConfiguration("fast"), "video": LaunchConfiguration("video")}.items(),
         condition=IfCondition(LaunchConfiguration("sim")))
     return LaunchDescription([DeclareLaunchArgument(k, default_value=v) for k, v in args.items()]
                              + [sim, OpaqueFunction(function=nodes)])
