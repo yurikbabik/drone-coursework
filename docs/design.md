@@ -249,7 +249,7 @@ T4_dynamic), `waypoint_tolerance` (**0,20**; експерименти 0,10 / 0,4
 config/mission.yaml            # параметри всіх вузлів
 config/scenarios/              # T2_route, T3_static, T4_dynamic
 config/routes/                 # R04_original, R04_v32
-config/cartographer/, config/rviz/
+config/cartographer/, config/rviz/, config/gazebo/   # SLAM, RViz, Gazebo GUI для відео
 src/cw32_core/                 # логіка без ROS (ament_python)
 src/cw32_interfaces/           # srv/PlanPath (ament_cmake)
 src/cw32_mission/              # вузли ROS 2 (ament_python)
@@ -257,13 +257,16 @@ launch/sim_mapping.launch.py   # симуляція + Cartographer
 launch/mission.launch.py       # симуляція + наші вузли
 tests/                         # pytest
 scripts/                       # env, build, run_*, stop_sim, run_tests, перевірки й заміри
-docs/                          # проєкт, схеми, зміни маршруту, продуктивність
+docs/                          # проєкт, схеми, зміни маршруту, продуктивність, результати
+                               # (docs/results/), дані для записки, перевірка вимог
 ```
 
 ## 12. Ризики й відкриті питання
 
-- **Швидкодія:** RTF ≈ 0,35. Політ 63 м шляху (A*, до згладжування) з 0,8 м/с ≈ 80 с модельного
-  часу ≈ 4 хв реального на один прогін.
+- **Швидкодія:** RTF ≈ 0,35 без вікон (`docs/performance.md`), ≈ 0,2 з вікнами. Оцінку до польотів
+  (63 м, ≈ 80 с) замінили виміри: заплановано 48,9–49,1 м, пройдено 53,7–57,0 м, час місії
+  105,7–121,6 с модельного (`docs/results/*/summary.json`, `docs/report_data.md` розд. 8–9);
+  з вікнами — 8–11 хв реального часу (`docs/results/rehearsal/README.md`).
 - **Дрейф SLAM:** якщо `map` розійдеться з еталоном, похибка точки за `/odometry` зросте.
   Перевіряємо в Т2 порівнянням `trajectory.csv`.
 - **Невідомі клітини:** на старті більша частина лабіринту невідома. Плануємо через них
