@@ -4,6 +4,7 @@
 Використання: python3 scripts/t5_report.py out.png log/runs/T5_tol010 log/runs/T5_tol020 log/runs/T5_tol040
 Друкує таблицю Markdown і зберігає графік (малі кратні: одна вісь на панель).
 """
+import csv
 import json
 import sys
 from pathlib import Path
@@ -21,20 +22,34 @@ def load(run):
     s = json.loads((Path(run) / "summary.json").read_text(encoding="utf-8"))
     s["tol"] = float(s["study_value"])
     s["errors"] = [s["waypoint_errors_m"][str(i)] for i in range(len(s["waypoint_errors_m"]))]
+    with open(Path(run) / "events.csv", encoding="utf-8") as f:
+        s["plans"] = sum(json.loads(r["data"])["type"] == "plan" for r in csv.DictReader(f))
     return s
 
 
+def md(head, rows):
+    out = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+    return "\n".join(out + ["| " + " | ".join(r).replace(".", ",") + " |" for r in rows])
+
+
 def table(runs):
-    head = ["Допуск, м", "Результат", "P1", "P2", "P3", "P4", "P5", "Макс. похибка, м", "Сер. похибка, м",
-            "Час місії, с", "Пройдено, м", "Перебудов", "Мін. LiDAR, м", "Макс. розбіжність SLAM, м"]
-    rows = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
-    for s in runs:
-        e = s["errors"]
-        cells = [f"{s['tol']:.2f}", s["result"], *[f"{x:.3f}" for x in e], f"{max(e):.3f}",
-                 f"{sum(e) / len(e):.3f}", f"{s['mission_time_s']:.1f}", f"{s['travelled_m']:.1f}",
-                 str(s["replans"]), f"{s['min_distance_m']:.2f}", f"{s['max_slam_drift_m']:.3f}"]
-        rows.append("| " + " | ".join(cells).replace(".", ",") + " |")
-    return "\n".join(rows)
+    """Показники розділів 9–10 методички (табл. 7), усі з summary.json і events.csv."""
+    plan = md(["Допуск, м", "Довжина запланованого шляху, м", "Час планування (усі плани), мс",
+               "Макс. час одного плану, мс", "Планів", "Розгорнуті клітини (початкові плани)",
+               "Розгорнуті клітини (усі плани)", "Гориз./верт. переходи", "Діагональні переходи", "Повороти"],
+              [[f"{s['tol']:.2f}", f"{s['planned_length_m']:.2f}", f"{s['plan_time_ms_total']:.0f}",
+                f"{s['plan_time_ms_max']:.0f}", str(s["plans"]), str(s["expanded_cells"]),
+                str(s["expanded_cells_all_plans"]), str(s["straight_moves"]), str(s["diagonal_moves"]),
+                str(s["turns"])] for s in runs])
+    flight = md(["Допуск, м", "P1", "P2", "P3", "P4", "P5", "Макс. похибка, м", "Сер. похибка, м",
+                 "Пройдено, м", "Час місії, с", "Перебудов", "Мін. відстань (LiDAR), м",
+                 "Макс. розбіжність SLAM, м", "Результат", "Успішність"],
+                [[f"{s['tol']:.2f}", *[f"{x:.3f}" for x in s["errors"]], f"{max(s['errors']):.3f}",
+                  f"{sum(s['errors']) / len(s['errors']):.3f}", f"{s['travelled_m']:.2f}",
+                  f"{s['mission_time_s']:.1f}", str(s["replans"]), f"{s['min_distance_m']:.3f}",
+                  f"{s['max_slam_drift_m']:.3f}", s["result"], "так" if s["success"] else "ні"] for s in runs])
+    return "Маршрут і планування (початкові плани — перший план до кожної з 5 точок):\n\n" + plan + \
+        "\n\nПоліт:\n\n" + flight
 
 
 def style(ax, title, ylabel):

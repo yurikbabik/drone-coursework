@@ -1,0 +1,46 @@
+{
+  "scenario": "T3_static",
+  "study_parameter": "waypoint_tolerance",
+  "study_value": "0.20",
+  "planned_length_m": 49.051328745688835,
+  "travelled_m": 55.167234140247004,
+  "plan_time_ms_total": 12021.384136995039,
+  "plan_time_ms_max": 2822.550839999167,
+  "expanded_cells": 110303,
+  "expanded_cells_all_plans": 426785,
+  "replans": 8,
+  "straight_moves": 1148,
+  "diagonal_moves": 0,
+  "turns": 25,
+  "mission_time_s": 113.50000000000001,
+  "min_distance_m": 0.5198370218276978,
+  "max_slam_drift_m": 0.26526261202798,
+  "waypoint_errors_m": {
+    "0": 0.1929213258147756,
+    "1": 0.1982558945013722,
+    "2": 0.17548017186266618,
+    "3": 0.1900855076526904,
+    "4": 0.19964000041840568
+  },
+  "max_waypoint_error_m": 0.19964000041840568,
+  "result": "COMPLETED",
+  "success": true,
+  "obstacles": [
+    {
+      "t": 2.5,
+      "type": "obstacle",
+      "kind": "static",
+      "seed": 52248,
+      "x": -3.2,
+      "y": 5.7,
+      "size": 0.5,
+      "attempts": 1,
+      "spawned": true,
+      "reason": "",
+      "drone": [
+        3.046175461499628e-10,
+        4.0850812951668076e-20
+      ]
+    }
+  ]
+}
