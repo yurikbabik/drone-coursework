@@ -76,7 +76,8 @@ scripts/video_flight2.sh       # політ 2: статична і динамі�
 scripts/stop_sim.sh            # після посадки
 ```
 
-Один політ із вікнами триває близько 10 хв реального часу (RTF ≈ 0,2).
+Один політ із вікнами триває 10–13 хв реального часу (RTF ≈ 0,2): записані польоти — 12,0 і 12,7 хв
+від команди, з них 10,2 і 11,1 хв від зльоту до посадки (`docs/results/video/README.md`).
 Камера Gazebo стежить за дроном згори з висоти ~6,5 м над ним (`scripts/follow_camera.sh`,
 запускається з обох команд; висота — `HEIGHT=7 scripts/follow_camera.sh`).
 У RViz жовта лінія — останній план A* (`/planning/path`), зелена — шлях, яким дрон летить
@@ -114,7 +115,8 @@ scripts/run_tests.sh           # pytest + покриття, без симуля�
 ## Результати й документація
 
 - `docs/design.md` — проєкт системи: вузли, теми, автомат станів, параметри.
-- `docs/results/` — журнали й підсумки польотів Т1–Т5; `docs/results/audit.md` — перевірка за журналами.
+- `docs/results/` — журнали й підсумки польотів Т1–Т5; `docs/results/audit.md` — перевірка за журналами;
+  `docs/results/video/` — журнали польотів, записаних на відео.
 - `docs/report_data.md` — усі числа для пояснювальної записки з файлами-джерелами.
 - `docs/requirements_check.md` — вимоги розд. 11 методички й NFR-1…NFR-12: що виконано і де доказ.
 - `docs/decisions.md` — дрібні рішення під час роботи.
@@ -137,7 +139,7 @@ scripts/run_tests.sh           # pytest + покриття, без симуля�
 | Файл проєкту | Що взято | Звідки, ліцензія |
 |---|---|---|
 | `config/gazebo/video_gui.config` | основа — типовий `gui.config` Gazebo Harmonic; змінено розмір вікна, камеру, прибрано дві панелі | gz-sim 8, Apache-2.0 |
-| `config/cartographer/cartographer_2d.lua` | підключає стандартні `map_builder.lua` і `trajectory_builder.lua`; значення параметрів підібрано в проєкті | cartographer_ros, Apache-2.0 |
+| `config/cartographer/cartographer_2d.lua` | підключає стандартні `map_builder.lua` і `trajectory_builder.lua`; значення параметрів підібрано в проєкті | cartographer, Apache-2.0 |
 | `launch/sim_mapping.launch.py` | включає `iris_maze.launch.py` з `ardupilot_gz_bringup`; копіює світ `maze.sdf` у `run/worlds/` з іншим кроком фізики (копія не в git) | ardupilot_gz, GPL-3.0 |
 | `config/rviz/*.rviz` | формат файлу, згенерований RViz 2 | rviz2, BSD |
 
